@@ -10,10 +10,10 @@
 <style>
 :root{
   color-scheme: light;
-  --bg:#f7f7f5; --card:#ffffff; --soft:#f2f2ef; --soft-2:#e8e8e4;
-  --ink:#15171a; --ink-2:#4b5058; --ink-3:#7c818a; --line:#e3e3de; --line-2:#cfd0ca;
-  --acento:#0e5a4c; --acento-2:#0a4a3e; --acento-soft:#e5efec;
-  --ruta-a:#d4622a; --ruta-a-soft:#fbeee6;
+  --bg:#f1f4f2; --card:#ffffff; --soft:#eef2f0; --soft-2:#e2e8e5;
+  --ink:#12201b; --ink-2:#44524c; --ink-3:#77837e; --line:#dde4e0; --line-2:#c5cfca;
+  --acento:#0b7a5c; --acento-2:#08654b; --acento-soft:#e1f2eb; --oscuro:#0c3a30; --claro:#7fdcb7;
+  --ruta-a:#e0661f; --ruta-a-soft:#fbeee6;
   --ruta-b:#2f5bd3; --ruta-b-soft:#e8eefb;
   --ok:#1d7a4f; --ok-soft:#e7f3ec;
   --alerta:#8f5500; --alerta-soft:#fbf2e1;
@@ -33,16 +33,17 @@ button{font-family:inherit}
 :focus-visible{outline:2px solid var(--acento); outline-offset:2px}
 
 /* barra superior */
-.topbar{background:var(--card); border-bottom:1px solid var(--line)}
+.topbar{background:var(--oscuro); color:#fff}
 .topbar-in{max-width:1140px; margin:0 auto; padding:0 24px; display:flex; align-items:stretch; gap:32px; flex-wrap:wrap}
 .marca{display:flex; flex-direction:column; justify-content:center; padding:14px 0}
 .marca strong{font-size:16px; font-weight:600; line-height:1.3}
-.marca span{font-size:13px; color:var(--ink-3)}
+.marca span{font-size:13px; color:rgba(255,255,255,.65)}
 .nav{display:flex; gap:24px; margin-left:auto; overflow-x:auto; overflow-y:hidden; scrollbar-width:none}
-.nav-tab{background:none; border:none; border-bottom:2px solid transparent; padding:0 2px; margin-bottom:-1px;
-  font-size:14px; font-weight:500; color:var(--ink-2); cursor:pointer; white-space:nowrap; min-height:52px}
-.nav-tab:hover{color:var(--ink)}
-.nav-tab[aria-current="page"]{color:var(--ink); border-bottom-color:var(--ink)}
+.nav-tab{background:none; border:none; border-bottom:3px solid transparent; padding:0 2px;
+  font-size:14px; font-weight:500; color:rgba(255,255,255,.72); cursor:pointer; white-space:nowrap; min-height:52px}
+.nav-tab:hover{color:#fff}
+.nav-tab[aria-current="page"]{color:#fff; border-bottom-color:var(--claro)}
+.nav-tab:focus-visible{outline-color:var(--claro)}
 @media (max-width:720px){ .topbar-in{gap:0; padding:0 16px} .nav{margin-left:0; width:100%; gap:20px} .nav-tab{min-height:44px} .wrap{padding:0 16px 48px} }
 
 /* secciones */
@@ -50,7 +51,7 @@ button{font-family:inherit}
 .sec{margin-top:40px}
 .sec.primera{margin-top:28px}
 .sec-head{margin-bottom:18px}
-.sec h2{font-size:18px}
+.sec h2{font-size:21px; letter-spacing:-.015em}
 .sec-sub{color:var(--ink-2); font-size:14px; margin-top:4px; max-width:70ch}
 
 /* formulario */
@@ -96,6 +97,7 @@ input[type=range]{width:100%; accent-color:var(--acento)}
 .sugerencias button:hover,.sugerencias button:focus{background:var(--soft)}
 .sugerencias button b{font-weight:500}
 .sugerencias button span{display:block; color:var(--ink-3); font-size:13px}
+.sug-msg{margin:0; padding:9px 10px; font-size:13.5px; color:var(--ink-3)}
 .sug-tag{font-style:normal; font-size:12px; color:var(--ink-3); margin-left:6px}
 .sug-tag.exacta{color:var(--ok)}
 
@@ -109,11 +111,13 @@ input[type=range]{width:100%; accent-color:var(--acento)}
 @media (max-width:860px){ .layout{grid-template-columns:1fr} .lateral{position:static} }
 
 /* resultado */
-.resultado{background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:18px 20px}
-.res-vacio{color:var(--ink-3); font-size:14px}
-.res-vacio b{color:var(--ink-2); font-weight:500}
-.res-lab{font-size:13px; color:var(--ink-3)}
-.res-tit{display:flex; align-items:center; gap:10px; font-size:21px; margin-top:2px; line-height:1.25}
+.resultado{background:var(--card); border:1px solid var(--line); border-top:4px solid var(--acento); border-radius:var(--r); padding:18px 20px}
+.resultado.vacio{background:var(--acento-soft); border-color:#c4e3d6; border-top-color:var(--acento)}
+.resultado.a{border-top-color:var(--ruta-a)} .resultado.b{border-top-color:var(--ruta-b)}
+.res-vacio{color:var(--acento-2); font-size:14.5px}
+.res-vacio b{font-weight:600}
+.res-lab{font-size:12.5px; font-weight:600; color:var(--acento); letter-spacing:.01em}
+.res-tit{display:flex; align-items:center; gap:10px; font-size:24px; margin-top:2px; line-height:1.25}
 .punto{display:inline-block; width:10px; height:10px; border-radius:50%; flex:none}
 .punto.a{background:var(--ruta-a)} .punto.b{background:var(--ruta-b)}
 .res-via{font-size:13px; color:var(--ink-3); margin-top:2px}
@@ -121,7 +125,8 @@ input[type=range]{width:100%; accent-color:var(--acento)}
 .res-stats{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:16px; border-top:1px solid var(--line)}
 .rstat{padding:12px 14px 0 0}
 .rstat + .rstat{padding-left:14px; border-left:1px solid var(--line)}
-.rstat-val{font-size:22px; font-weight:600; letter-spacing:-.01em; line-height:1.2; white-space:nowrap}
+.rstat-val{font-size:26px; font-weight:600; color:var(--ok); letter-spacing:-.01em; line-height:1.2; white-space:nowrap}
+.rstat-val.neg{color:var(--malo)}
 .rstat-val small{font-size:14px; font-weight:400; color:var(--ink-3); margin-left:3px}
 .rstat-lab{font-size:13px; color:var(--ink-3)}
 .res-aviso{margin-top:14px; background:var(--alerta-soft); color:var(--alerta); border-radius:var(--r-sm); padding:10px 12px; font-size:13.5px}
@@ -154,7 +159,7 @@ input[type=range]{width:100%; accent-color:var(--acento)}
 table{border-collapse:collapse; width:100%; min-width:520px}
 th,td{padding:11px 16px; text-align:right; font-size:14px; border-bottom:1px solid var(--line)}
 th:first-child,td:first-child{text-align:left}
-thead th{font-size:13px; color:var(--ink-3); font-weight:500; background:var(--soft)}
+thead th{font-size:13px; color:var(--ink-2); font-weight:600; background:var(--soft)}
 thead th.ca,thead th.cb{color:var(--ink-2)}
 thead th .punto{margin-right:6px; vertical-align:1px}
 tbody tr:last-child td{border-bottom:none}
@@ -170,14 +175,15 @@ td.dif{color:var(--ink-2); font-size:13px}
 .brow:last-child{margin-bottom:0}
 .blabel{font-size:12px; font-weight:600; color:var(--ink-3)}
 .bbar{min-width:0}
-.btrack{background:var(--soft); border-radius:2px; height:8px; overflow:hidden}
+.btrack{background:var(--soft); border-radius:3px; height:10px; overflow:hidden}
 .bfill{height:100%; border-radius:2px; transition:width .3s ease}
 .bfill.a{background:var(--ruta-a)} .bfill.b{background:var(--ruta-b)}
 .bval{font-size:13px; color:var(--ink-2); margin-top:3px; display:block}
 
 /* indicadores */
 .kpis{display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:16px}
-.kpi{background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:16px 18px; min-width:0}
+.kpi{background:var(--card); border:1px solid var(--line); border-top:3px solid var(--line-2); border-radius:var(--r); padding:16px 18px; min-width:0}
+.kpi.pos{border-top-color:var(--ok)} .kpi.neg{border-top-color:var(--malo)}
 .kpi-lab{font-size:13px; color:var(--ink-2)}
 .kpi-val{font-size:26px; font-weight:600; letter-spacing:-.015em; line-height:1.2; margin-top:6px}
 .kpi-val.pos{color:var(--ok)} .kpi-val.neg{color:var(--malo)}
@@ -305,7 +311,7 @@ footer p{max-width:70ch}
         </div>
 
         <div class="lateral">
-          <div class="resultado" id="resultado" aria-live="polite">
+          <div class="resultado vacio" id="resultado" aria-live="polite">
             <p class="res-vacio" id="res-vacio">Completa origen y destino y presiona <b>Calcular rutas</b> para ver qué ruta conviene.</p>
             <div id="res-lleno" hidden>
               <p class="res-lab">Ruta recomendada</p>
@@ -736,13 +742,24 @@ footer p{max-width:70ch}
      mejor las direcciones con calle y número.                      */
   var BBOX_CL = "-76.0,-56.5,-66.0,-17.0";
 
+  /* fetch con tiempo límite: si un servicio no responde, no bloquea al otro */
+  function traer(url, ms){
+    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = setTimeout(function(){ if(ctrl) ctrl.abort(); }, ms || 5000);
+    return fetch(url, { headers:{ "Accept":"application/json" }, signal: ctrl ? ctrl.signal : undefined })
+      .then(function(r){ clearTimeout(timer); if(!r.ok) throw new Error("http" + r.status); return r.json(); },
+            function(e){ clearTimeout(timer); throw e; });
+  }
+
+  var TIPOS_LUGAR = ["city","town","village","hamlet","municipality","suburb","neighbourhood","locality","county","state","quarter"];
+
   function buscarPhoton(texto){
-    return fetch("https://photon.komoot.io/api/?q=" + encodeURIComponent(texto) + "&limit=7&bbox=" + BBOX_CL)
-      .then(function(r){ if(!r.ok) throw new Error("photon"); return r.json(); })
+    return traer("https://photon.komoot.io/api/?q=" + encodeURIComponent(texto) + "&limit=10&lang=default&bbox=" + BBOX_CL, 4500)
       .then(function(d){
         return ((d && d.features) || []).map(function(f){
           if(!f.geometry || !f.geometry.coordinates) return null;
           var pr = f.properties || {};
+          if(pr.countrycode && pr.countrycode !== "CL") return null;
           var principal;
           if(pr.street && pr.housenumber) principal = pr.street + " " + pr.housenumber;
           else principal = pr.name || pr.street || null;
@@ -751,8 +768,9 @@ footer p{max-width:70ch}
           [pr.city, pr.district, pr.county, pr.state].forEach(function(x){
             if(x && x !== principal && resto.indexOf(x) === -1) resto.push(x);
           });
+          var lugar = pr.osm_key === "place" || TIPOS_LUGAR.indexOf(pr.type) !== -1;
           return { principal:principal, resto:resto.join(", "),
-                   exacta:!!pr.housenumber, coord:f.geometry.coordinates };
+                   exacta:!!pr.housenumber, lugar:lugar, coord:f.geometry.coordinates };
         }).filter(Boolean);
       });
   }
@@ -762,6 +780,7 @@ footer p{max-width:70ch}
       var a = x.address || {};
       var principal;
       if(a.road && a.house_number) principal = a.road + " " + a.house_number;
+      else if(x.name) principal = x.name;
       else if(a.road) principal = a.road;
       else {
         var partes = String(x.display_name || "").split(",").map(function(t){ return t.trim(); });
@@ -772,16 +791,15 @@ footer p{max-width:70ch}
       [a.city || a.town || a.village, a.county, a.state].forEach(function(y){
         if(y && y !== principal && resto.indexOf(y) === -1) resto.push(y);
       });
-      return { principal:principal, resto:resto.join(", "), exacta:!!a.house_number,
+      var lugar = TIPOS_LUGAR.indexOf(x.addresstype) !== -1;
+      return { principal:principal, resto:resto.join(", "), exacta:!!a.house_number, lugar:lugar,
                coord:[parseFloat(x.lon), parseFloat(x.lat)] };
     }).filter(function(x){ return isFinite(x.coord[0]) && isFinite(x.coord[1]); });
   }
 
   function buscarNominatim(texto){
-    return fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=cl&addressdetails=1&limit=7&q=" +
-                 encodeURIComponent(texto), { headers:{ "Accept":"application/json" } })
-      .then(function(r){ if(!r.ok) throw new Error("nominatim"); return r.json(); })
-      .then(mapearNominatim);
+    return traer("https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=cl&addressdetails=1&limit=7&q=" +
+                 encodeURIComponent(texto), 5000).then(mapearNominatim);
   }
 
   /* consulta estructurada: separa calle+numero de la comuna, que da
@@ -794,9 +812,7 @@ footer p{max-width:70ch}
     var url = "https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=cl" +
               "&addressdetails=1&limit=6&street=" + encodeURIComponent(calle);
     if(ciudad) url += "&city=" + encodeURIComponent(ciudad);
-    return fetch(url, { headers:{ "Accept":"application/json" } })
-      .then(function(r){ if(!r.ok) throw new Error("estructurado"); return r.json(); })
-      .then(mapearNominatim);
+    return traer(url, 5000).then(mapearNominatim);
   }
 
   /* coordenadas pegadas directamente: "-29.9533, -71.3436" */
@@ -807,33 +823,50 @@ footer p{max-width:70ch}
     if(!isFinite(lat) || !isFinite(lon)) return null;
     if(lat < -90 || lat > 90 || lon < -180 || lon > 180) return null;
     return [{ principal: lat.toFixed(5) + ", " + lon.toFixed(5),
-              resto: "Coordenadas ingresadas", exacta:true, coord:[lon, lat] }];
+              resto: "Coordenadas ingresadas", exacta:true, lugar:false, coord:[lon, lat] }];
   }
 
-  function geocodificar(texto){
+  /* ordena y quita duplicados: ciudades y localidades primero (si el texto
+     no trae número), direcciones exactas primero (si lo trae) */
+  function combinar(listas, esDireccion){
+    var todo = [];
+    listas.forEach(function(l){ todo = todo.concat(l || []); });
+    todo.forEach(function(it, i){
+      it._orden = i;
+      it._peso = esDireccion ? (it.exacta ? 0 : it.lugar ? 2 : 1)
+                             : (it.lugar ? 0 : it.exacta ? 1 : 2);
+    });
+    todo.sort(function(a,b){ return (a._peso - b._peso) || (a._orden - b._orden); });
+    var vistos = {}, out = [];
+    todo.forEach(function(it){
+      var clave = it.principal.toLowerCase() + "|" + it.coord[0].toFixed(2) + "," + it.coord[1].toFixed(2);
+      if(vistos[clave]) return;
+      vistos[clave] = true;
+      out.push(it);
+    });
+    return out.slice(0, 7);
+  }
+
+  /* geocodifica consultando las fuentes en paralelo. Si se entrega
+     alAvanzar, se llama con resultados parciales apenas llega cada fuente,
+     para no esperar a la más lenta. */
+  function geocodificar(texto, alAvanzar){
     var coord = comoCoordenadas(texto);
     if(coord) return Promise.resolve(coord);
 
     var esDireccion = /\d/.test(texto);
-    var vacio = function(){ return []; };
-    var tareas = [ buscarPhoton(texto).catch(vacio), buscarNominatim(texto).catch(vacio) ];
-    if(esDireccion) tareas.push(buscarEstructurado(texto).catch(vacio));
+    var fuentes = [ buscarNominatim(texto), buscarPhoton(texto) ];
+    if(esDireccion) fuentes.unshift(buscarEstructurado(texto));
+    var res = fuentes.map(function(){ return null; });
 
-    return Promise.all(tareas).then(function(res){
-      var lista = esDireccion
-        ? (res[2] || []).concat(res[1], res[0])
-        : res[0].concat(res[1]);
-      /* las direcciones con número exacto van primero */
-      lista.sort(function(a,b){ return (b.exacta?1:0) - (a.exacta?1:0); });
-      var vistos = {}, out = [];
-      lista.forEach(function(it){
-        var clave = it.principal.toLowerCase() + "|" + it.coord[0].toFixed(4) + "," + it.coord[1].toFixed(4);
-        if(vistos[clave]) return;
-        vistos[clave] = true;
-        out.push(it);
-      });
+    var tareas = fuentes.map(function(p, i){
+      return p.then(function(l){ res[i] = l; }, function(){ res[i] = []; })
+              .then(function(){ if(alAvanzar){ var c = combinar(res, esDireccion); if(c.length) alAvanzar(c); } });
+    });
+    return Promise.all(tareas).then(function(){
+      var out = combinar(res, esDireccion);
       if(!out.length) throw new Error("sin resultados");
-      return out.slice(0, 7);
+      return out;
     });
   }
 
@@ -845,21 +878,32 @@ footer p{max-width:70ch}
 
   function montarBuscador(inputId, sugId, campo){
     var input = $(inputId), caja = $(sugId), timer = null, pedido = 0;
+
+    function enFoco(){ return document.activeElement === input; }
+    function mensaje(txt){
+      caja.innerHTML = '<p class="sug-msg"></p>';
+      caja.firstChild.textContent = txt;
+      caja.hidden = !enFoco();
+    }
+
     input.addEventListener("input", function(){
       estado[campo] = null; revisarBoton();
       pintarPunto(campo);
       if(estado.modo) modoMapa(null);
       var texto = input.value.trim();
       clearTimeout(timer);
-      if(texto.length < 3){ caja.hidden = true; return; }
+      var mio = ++pedido;
+      if(texto.length < 3){ caja.hidden = true; caja.innerHTML = ""; return; }
       timer = setTimeout(function(){
-        var mio = ++pedido;
-        geocodificar(texto).then(function(items){ if(mio === pedido) pintar(items); })
-                           .catch(function(){ if(mio === pedido) caja.hidden = true; });
-      }, 280);
+        mensaje("Buscando…");
+        geocodificar(texto, function(parcial){ if(mio === pedido) pintar(parcial); })
+          .then(function(items){ if(mio === pedido) pintar(items); })
+          .catch(function(){ if(mio === pedido) mensaje("Sin resultados. Prueba con la ciudad o usa Fijar en el mapa."); });
+      }, 250);
     });
     input.addEventListener("blur", function(){ setTimeout(function(){ caja.hidden = true; }, 170); });
     input.addEventListener("focus", function(){ if(caja.children.length) caja.hidden = false; });
+    input.addEventListener("keydown", function(e){ if(e.key === "Escape") caja.hidden = true; });
 
     function pintar(items){
       caja.innerHTML = "";
@@ -872,6 +916,7 @@ footer p{max-width:70ch}
         b.querySelector("span").textContent = it.resto;
         b.addEventListener("mousedown", function(ev){
           ev.preventDefault();
+          pedido++;
           input.value = it.principal + (it.resto ? ", " + it.resto : "");
           estado[campo] = { label:it.principal, coord:it.coord };
           caja.hidden = true; revisarBoton();
@@ -880,7 +925,7 @@ footer p{max-width:70ch}
         });
         caja.appendChild(b);
       });
-      caja.hidden = false;
+      caja.hidden = !enFoco();
     }
   }
 
@@ -1299,7 +1344,7 @@ footer p{max-width:70ch}
     kpis.forEach(function(kp){
       var cls = Math.abs(kp.n) < 1e-9 ? "" : (kp.n > 0 ? "pos" : "neg");
       var el = document.createElement("div");
-      el.className = "kpi";
+      el.className = "kpi " + cls;
       el.innerHTML =
         '<div class="kpi-lab">'+kp.lab+'</div>' +
         '<div class="kpi-val '+cls+'">'+kp.val+'</div>' +
@@ -1366,6 +1411,7 @@ footer p{max-width:70ch}
     }
 
     /* panel de resultado: solo después de calcular */
+    $("resultado").className = "resultado " + (estado.calculado ? gana.toLowerCase() : "vacio");
     $("res-vacio").hidden = estado.calculado;
     $("res-lleno").hidden = !estado.calculado;
     $("res-punto").className = "punto " + gana.toLowerCase();
@@ -1373,9 +1419,9 @@ footer p{max-width:70ch}
     $("hero-via").textContent  = estado.trayecto;
     $("hero-txt").textContent  = frase;
     $("hero-stats").innerHTML =
-      '<div class="rstat"><div class="rstat-val">'+nf(emisMenos,1)+'<small>kg</small></div><div class="rstat-lab">CO₂e evitado</div></div>' +
-      '<div class="rstat"><div class="rstat-val">'+nf(P.C-G.C,1)+'<small>L</small></div><div class="rstat-lab">Combustible ahorrado</div></div>' +
-      '<div class="rstat"><div class="rstat-val">'+clp(-costoExtra)+'</div><div class="rstat-lab">Ahorro en costo</div></div>';
+      '<div class="rstat"><div class="rstat-val'+(emisMenos<0?' neg':'')+'">'+nf(emisMenos,1)+'<small>kg</small></div><div class="rstat-lab">CO₂e evitado</div></div>' +
+      '<div class="rstat"><div class="rstat-val'+(P.C-G.C<0?' neg':'')+'">'+nf(P.C-G.C,1)+'<small>L</small></div><div class="rstat-lab">Combustible ahorrado</div></div>' +
+      '<div class="rstat"><div class="rstat-val'+(costoExtra>0?' neg':'')+'">'+clp(-costoExtra)+'</div><div class="rstat-lab">Ahorro en costo</div></div>';
 
     /* veredicto */
     var v = $("veredicto"), vex = $("ver-extra"), vico = $("ver-ico"), haviso = $("hero-aviso");
