@@ -1630,7 +1630,10 @@ footer p{max-width:70ch}
     if(!estado.ultimo || btn.disabled) return;
     armarInforme();
     btn.disabled = true; btn.textContent = "Generando PDF…";
+    var raiz = document.documentElement, overflowAntes = raiz.style.overflow;
     cargarLibPdf().then(function(){
+      /* sin barra de desplazamiento mientras se genera: si no, el informe sale corrido */
+      raiz.style.overflow = "hidden";
       return window.html2pdf().set({
         margin:[12, 14, 14, 14],
         filename:nombreArchivo(),
@@ -1641,8 +1644,10 @@ footer p{max-width:70ch}
       }).from($("informe")).save();
     }).catch(function(){
       /* sin conexión a la librería: se usa la impresión del navegador */
+      raiz.style.overflow = overflowAntes;
       window.print();
     }).then(function(){
+      raiz.style.overflow = overflowAntes;
       btn.disabled = false; btn.textContent = "Descargar informe PDF";
     });
   }
