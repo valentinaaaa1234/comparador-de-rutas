@@ -147,36 +147,38 @@ input[type=range]{width:100%; accent-color:var(--acento)}
 .peajes-det{font-size:13.5px; color:var(--ink-2); margin-top:12px}
 .peajes-det b{font-weight:600}
 
-/* informe para imprimir / PDF */
-#informe{display:none}
+/* informe PDF: se arma fuera de pantalla y se convierte a PDF */
+.informe-caja{position:fixed; left:-10000px; top:0}
+#informe{width:688px; background:#fff; color:#12201b; font-family:var(--fuente); font-size:11pt; line-height:1.45}
+#informe .inf-cab{display:flex; align-items:center; justify-content:space-between; border-bottom:2px solid #0c3a30; padding-bottom:8px}
+#informe .inf-marca{display:flex; align-items:center; gap:8px; font-size:17pt; font-weight:700; color:#0c3a30}
+#informe .inf-marca b{font-weight:400; color:#0b7a5c}
+#informe .inf-marca svg{width:24px; height:24px}
+#informe .inf-fecha{font-size:9.5pt; color:#44524c; text-align:right}
+#informe h1{font-size:15pt; margin:14px 0 2px}
+#informe h2{font-size:12pt; margin:16px 0 6px; color:#0c3a30}
+#informe .inf-datos{display:grid; grid-template-columns:repeat(2,1fr); gap:2px 24px; font-size:10pt; margin-top:8px}
+#informe .inf-datos span{color:#77837e}
+#informe .inf-rec{background:#0c3a30; color:#fff; border-radius:8px; padding:14px 16px; margin-top:14px}
+#informe .inf-rec small{display:block; font-size:9pt; font-weight:600; color:#7fdcb7; letter-spacing:.02em}
+#informe .inf-rec strong{display:block; font-size:15pt; margin-top:1px}
+#informe .inf-rec p{margin-top:5px; font-size:10.5pt; color:rgba(255,255,255,.9)}
+#informe .inf-rec .inf-aviso{color:#ffd98a}
+#informe .inf-kpis{display:grid; grid-template-columns:repeat(4,1fr); gap:8px}
+#informe .inf-kpi{border:1px solid #dde4e0; border-radius:6px; padding:8px 10px}
+#informe .inf-kpi div{font-size:9pt; color:#44524c}
+#informe .inf-kpi strong{display:block; font-size:13pt; margin-top:2px}
+#informe table{min-width:0; width:100%; border:1px solid #dde4e0}
+#informe th, #informe td{padding:5px 8px; font-size:10pt}
+#informe thead th{background:#eef2f0}
+#informe .inf-lista{font-size:10pt; margin:0; padding-left:18px}
+#informe .inf-pie{margin-top:18px; font-size:8.5pt; color:#77837e; border-top:1px solid #dde4e0; padding-top:6px}
 @media print{
   @page{size:A4; margin:14mm 14mm 16mm}
-  body{background:#fff; font-size:11pt}
-  body > *:not(#informe){display:none !important}
-  #informe{display:block; color:#12201b}
-  .inf-cab{display:flex; align-items:center; justify-content:space-between; border-bottom:2px solid #0c3a30; padding-bottom:8px}
-  .inf-marca{display:flex; align-items:center; gap:8px; font-size:17pt; font-weight:700; color:#0c3a30}
-  .inf-marca b{font-weight:400; color:#0b7a5c}
-  .inf-marca svg{width:24px; height:24px; color:#0b7a5c}
-  .inf-fecha{font-size:9.5pt; color:#44524c; text-align:right}
-  #informe h1{font-size:15pt; margin:14px 0 2px}
-  #informe h2{font-size:12pt; margin:16px 0 6px; color:#0c3a30}
-  .inf-sub{color:#44524c; font-size:10pt}
-  .inf-datos{display:grid; grid-template-columns:repeat(2,1fr); gap:2px 24px; font-size:10pt; margin-top:8px}
-  .inf-datos span{color:#77837e}
-  .inf-rec{border:1px solid #c4e3d6; border-left:4px solid #0b7a5c; background:#f3faf7; padding:10px 12px; margin-top:12px; break-inside:avoid}
-  .inf-rec strong{font-size:13pt}
-  .inf-rec p{margin-top:4px; font-size:10.5pt}
-  .inf-aviso{margin-top:6px; color:#8f5500}
-  .inf-kpis{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; break-inside:avoid}
-  .inf-kpi{border:1px solid #dde4e0; padding:8px 10px}
-  .inf-kpi div{font-size:9pt; color:#44524c}
-  .inf-kpi strong{display:block; font-size:13pt; margin-top:2px}
-  #informe table{min-width:0; width:100%; border:1px solid #dde4e0; break-inside:avoid}
-  #informe th, #informe td{padding:5px 8px; font-size:10pt}
-  #informe thead th{background:#eef2f0}
-  .inf-lista{font-size:10pt; margin:0; padding-left:18px}
-  .inf-pie{margin-top:18px; font-size:8.5pt; color:#77837e; border-top:1px solid #dde4e0; padding-top:6px}
+  body{background:#fff}
+  body > *:not(.informe-caja){display:none !important}
+  .informe-caja{position:static}
+  #informe{width:auto}
 }
 
 /* mapa */
@@ -236,15 +238,15 @@ td.dif{color:var(--ink-2); font-size:13px}
 .kpi-pie{font-size:13px; color:var(--ink-3); margin-top:4px}
 
 /* recomendación */
-.veredicto{background:var(--card); border:1px solid var(--line); border-left:3px solid var(--ok); border-radius:var(--r); padding:18px 20px}
-.veredicto.alerta{border-left-color:var(--alerta)}
+.veredicto{background:var(--ok-soft); border:1px solid #c4e3d6; border-radius:var(--r); padding:18px 20px}
+.veredicto.alerta{background:var(--alerta-soft); border-color:#efd9a8}
 .ver-head{display:flex; align-items:center; gap:10px}
 .ver-ico{display:flex; flex:none; color:var(--ok)}
 .veredicto.alerta .ver-ico{color:var(--alerta)}
 .ver-ico svg{width:18px; height:18px}
 .ver-tit{font-size:17px; font-weight:600}
 .ver-txt{margin-top:8px; font-size:14.5px; color:var(--ink-2)}
-.ver-extra{margin-top:12px; padding:10px 12px; border-radius:var(--r-sm); background:var(--alerta-soft); color:var(--alerta); font-size:13.5px}
+.ver-extra{margin-top:12px; padding:10px 12px; border-radius:var(--r-sm); background:rgba(255,255,255,.7); color:var(--alerta); font-size:13.5px}
 .indice{display:flex; flex-wrap:wrap; gap:6px 24px; margin-top:14px; font-size:14px; color:var(--ink-2)}
 .indice b{font-weight:600; color:var(--ink)}
 .pesos{display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:20px; margin-top:20px}
@@ -526,7 +528,7 @@ footer p{max-width:70ch}
 
 </main>
 
-<section id="informe" aria-hidden="true"></section>
+<div class="informe-caja" aria-hidden="true"><section id="informe"></section></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
@@ -1603,13 +1605,57 @@ footer p{max-width:70ch}
   /* ---------------- informe PDF ----------------
      Se arma una versión de una página y se abre el diálogo de impresión,
      donde se elige "Guardar como PDF".                                  */
+  /* descarga directa: la librería se carga solo la primera vez que se usa */
+  var cargaPdf = null;
+  function cargarLibPdf(){
+    if(window.html2pdf) return Promise.resolve();
+    if(cargaPdf) return cargaPdf;
+    cargaPdf = new Promise(function(ok, mal){
+      var sc = document.createElement("script");
+      sc.src = "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js";
+      sc.onload = function(){ ok(); };
+      sc.onerror = function(){ cargaPdf = null; mal(new Error("lib")); };
+      document.head.appendChild(sc);
+    });
+    return cargaPdf;
+  }
+
+  function nombreArchivo(){
+    var t = (estado.origen && estado.destino) ? estado.origen.label + " a " + estado.destino.label : "comparacion";
+    t = t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+    return "Carbon Route - " + (t.slice(0, 60) || "comparacion") + ".pdf";
+  }
+
+  function descargarInforme(){
+    var btn = $("btn-informe");
+    if(!estado.ultimo || btn.disabled) return;
+    armarInforme();
+    btn.disabled = true; btn.textContent = "Generando PDF…";
+    cargarLibPdf().then(function(){
+      return window.html2pdf().set({
+        margin:[12, 14, 14, 14],
+        filename:nombreArchivo(),
+        image:{ type:"jpeg", quality:0.95 },
+        html2canvas:{ scale:2, useCORS:true, backgroundColor:"#ffffff" },
+        jsPDF:{ unit:"mm", format:"a4", orientation:"portrait" },
+        pagebreak:{ mode:["css","legacy"], avoid:[".inf-rec",".inf-kpis","table"] }
+      }).from($("informe")).save();
+    }).catch(function(){
+      /* sin conexión a la librería: se usa la impresión del navegador */
+      window.print();
+    }).then(function(){
+      btn.disabled = false; btn.textContent = "Descargar informe PDF";
+    });
+  }
+
   function esc(t){ var d = document.createElement("span"); d.textContent = t == null ? "" : String(t); return d.innerHTML; }
 
   function armarInforme(){
     var u = estado.ultimo;
     if(!u) return;
     var hoy = new Date().toLocaleDateString("es-CL", { day:"numeric", month:"long", year:"numeric" });
-    var marca = document.querySelector(".logo-marca").outerHTML;
+    var marca = '<svg viewBox="0 0 32 32"><path d="M8 20.6C8 16.5 12 16 16 16s8-.5 8-4.4" fill="none" stroke="#0b7a5c" stroke-width="2.6" stroke-linecap="round"/>' +
+                '<circle cx="8" cy="24" r="3.4" fill="none" stroke="#0b7a5c" stroke-width="2.4"/><circle cx="24" cy="8" r="3.8" fill="#0b7a5c"/></svg>';
     var filas = $("tbody").innerHTML;
     var kpis = Array.prototype.map.call(document.querySelectorAll("#kpis .kpi"), function(k){
       return '<div class="inf-kpi"><div>' + esc(k.querySelector(".kpi-lab").textContent) + '</div><strong>' +
@@ -1633,7 +1679,7 @@ footer p{max-width:70ch}
         '<div><span>Ruta A:</span> ' + esc(estado.corredor.a || "—") + '</div>' +
         '<div><span>Ruta B:</span> ' + esc(estado.corredor.b || "—") + '</div>' +
       '</div>' +
-      '<div class="inf-rec"><strong>Ruta recomendada: ' + esc(u.nomGan + (u.corGan ? ", " + u.corGan : "")) + '</strong>' +
+      '<div class="inf-rec"><small>Recomendación</small><strong>' + esc(u.nomGan + (u.corGan ? ", " + u.corGan : "")) + '</strong>' +
         '<p>' + esc(u.frase) + '</p>' + (u.aviso ? '<p class="inf-aviso">' + esc(u.aviso) + '</p>' : '') + '</div>' +
       '<h2>Indicadores (ruta B respecto de la ruta A)</h2><div class="inf-kpis">' + kpis + '</div>' +
       '<h2>Comparación</h2><table><thead><tr><th>Variable</th><th>Ruta A</th><th>Ruta B</th><th>Diferencia</th></tr></thead><tbody>' + filas + '</tbody></table>' +
@@ -1653,7 +1699,7 @@ footer p{max-width:70ch}
    "pz-r0","pz-cap"].forEach(function(id){ $(id).addEventListener("input", render); });
   $("pz-comb").addEventListener("change", render);
   $("pz-cat").addEventListener("change", function(){ aplicarPeajes(); render(); });
-  $("btn-informe").addEventListener("click", function(){ armarInforme(); window.print(); });
+  $("btn-informe").addEventListener("click", descargarInforme);
 
   iniciarMapa();
   montarBuscador("origen","sug-origen","origen");
