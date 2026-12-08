@@ -148,8 +148,8 @@ input[type=range]{width:100%; accent-color:var(--acento)}
 .peajes-det b{font-weight:600}
 
 /* informe PDF: se arma fuera de pantalla y se convierte a PDF */
-.informe-caja{position:fixed; left:-10000px; top:0}
-#informe{width:688px; background:#fff; color:#12201b; font-family:var(--fuente); font-size:11pt; line-height:1.45}
+.informe-caja{position:fixed; left:-10000px; top:0; width:688px}
+#informe{width:100%; background:#fff; color:#12201b; font-family:var(--fuente); font-size:11pt; line-height:1.45}
 #informe .inf-cab{display:flex; align-items:center; justify-content:space-between; border-bottom:2px solid #0c3a30; padding-bottom:8px}
 #informe .inf-marca{display:flex; align-items:center; gap:8px; font-size:17pt; font-weight:700; color:#0c3a30}
 #informe .inf-marca b{font-weight:400; color:#0b7a5c}
@@ -177,8 +177,7 @@ input[type=range]{width:100%; accent-color:var(--acento)}
   @page{size:A4; margin:14mm 14mm 16mm}
   body{background:#fff}
   body > *:not(.informe-caja){display:none !important}
-  .informe-caja{position:static}
-  #informe{width:auto}
+  .informe-caja{position:static; width:auto}
 }
 
 /* mapa */
