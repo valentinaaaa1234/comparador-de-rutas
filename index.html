@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Comparador de Rutas Logísticas</title>
+<title>Carbon Route · Comparador de rutas logísticas</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230c3a30'/%3E%3Cpath d='M8 20.6C8 16.5 12 16 16 16s8-.5 8-4.4' fill='none' stroke='%237fdcb7' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='24' r='3.4' fill='none' stroke='%237fdcb7' stroke-width='2.4'/%3E%3Ccircle cx='24' cy='8' r='3.8' fill='%237fdcb7'/%3E%3C/svg%3E">
+<meta name="description" content="Carbon Route compara dos rutas de carga según distancia, combustible, emisiones, peajes y costo.">
+<meta name="theme-color" content="#0c3a30">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
@@ -35,9 +38,12 @@ button{font-family:inherit}
 /* barra superior */
 .topbar{background:var(--oscuro); color:#fff}
 .topbar-in{max-width:1140px; margin:0 auto; padding:0 24px; display:flex; align-items:stretch; gap:32px; flex-wrap:wrap}
-.marca{display:flex; flex-direction:column; justify-content:center; padding:14px 0}
-.marca strong{font-size:18px; font-weight:700; letter-spacing:.005em; line-height:1.3}
-.marca span{font-size:13px; color:rgba(255,255,255,.65)}
+.marca{display:flex; align-items:center; gap:11px; padding:12px 0; color:#fff; text-decoration:none}
+.logo-marca{width:32px; height:32px; color:var(--claro); flex:none}
+.marca-txt{display:flex; flex-direction:column; line-height:1.15}
+.marca strong{font-size:21px; font-weight:700; letter-spacing:-.01em}
+.marca strong b{font-weight:400; color:var(--claro)}
+.marca-txt > span{font-size:12.5px; color:rgba(255,255,255,.65); margin-top:2px}
 .nav{display:flex; gap:24px; margin-left:auto; overflow-x:auto; overflow-y:hidden; scrollbar-width:none}
 .nav-tab{background:none; border:none; border-bottom:3px solid transparent; padding:0 2px;
   font-size:15px; font-weight:600; color:rgba(255,255,255,.72); cursor:pointer; white-space:nowrap; min-height:52px}
@@ -133,6 +139,46 @@ input[type=range]{width:100%; accent-color:var(--acento)}
 .enlace{background:none; border:none; padding:0; margin-top:14px; font-size:14px; font-weight:500; color:var(--acento); cursor:pointer}
 .enlace:hover{text-decoration:underline}
 
+.res-acciones{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 16px; margin-top:16px}
+.res-acciones .enlace{margin-top:0}
+.boton-sec{font-size:14px; font-weight:600; color:var(--acento); background:var(--card); border:1px solid var(--acento);
+  border-radius:var(--r-sm); padding:7px 13px; cursor:pointer}
+.boton-sec:hover{background:var(--acento-soft)}
+.peajes-det{font-size:13.5px; color:var(--ink-2); margin-top:12px}
+.peajes-det b{font-weight:600}
+
+/* informe para imprimir / PDF */
+#informe{display:none}
+@media print{
+  @page{size:A4; margin:14mm 14mm 16mm}
+  body{background:#fff; font-size:11pt}
+  body > *:not(#informe){display:none !important}
+  #informe{display:block; color:#12201b}
+  .inf-cab{display:flex; align-items:center; justify-content:space-between; border-bottom:2px solid #0c3a30; padding-bottom:8px}
+  .inf-marca{display:flex; align-items:center; gap:8px; font-size:17pt; font-weight:700; color:#0c3a30}
+  .inf-marca b{font-weight:400; color:#0b7a5c}
+  .inf-marca svg{width:24px; height:24px; color:#0b7a5c}
+  .inf-fecha{font-size:9.5pt; color:#44524c; text-align:right}
+  #informe h1{font-size:15pt; margin:14px 0 2px}
+  #informe h2{font-size:12pt; margin:16px 0 6px; color:#0c3a30}
+  .inf-sub{color:#44524c; font-size:10pt}
+  .inf-datos{display:grid; grid-template-columns:repeat(2,1fr); gap:2px 24px; font-size:10pt; margin-top:8px}
+  .inf-datos span{color:#77837e}
+  .inf-rec{border:1px solid #c4e3d6; border-left:4px solid #0b7a5c; background:#f3faf7; padding:10px 12px; margin-top:12px; break-inside:avoid}
+  .inf-rec strong{font-size:13pt}
+  .inf-rec p{margin-top:4px; font-size:10.5pt}
+  .inf-aviso{margin-top:6px; color:#8f5500}
+  .inf-kpis{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; break-inside:avoid}
+  .inf-kpi{border:1px solid #dde4e0; padding:8px 10px}
+  .inf-kpi div{font-size:9pt; color:#44524c}
+  .inf-kpi strong{display:block; font-size:13pt; margin-top:2px}
+  #informe table{min-width:0; width:100%; border:1px solid #dde4e0; break-inside:avoid}
+  #informe th, #informe td{padding:5px 8px; font-size:10pt}
+  #informe thead th{background:#eef2f0}
+  .inf-lista{font-size:10pt; margin:0; padding-left:18px}
+  .inf-pie{margin-top:18px; font-size:8.5pt; color:#77837e; border-top:1px solid #dde4e0; padding-top:6px}
+}
+
 /* mapa */
 #mapa{height:420px; border-radius:var(--r); border:1px solid var(--line); background:var(--soft-2)}
 #mapa.eligiendo{cursor:crosshair}
@@ -225,10 +271,10 @@ footer p{max-width:70ch}
 
 <header class="topbar">
   <div class="topbar-in">
-    <div class="marca">
-      <strong>Comparador de rutas logísticas</strong>
-      <span>Distancia, combustible, emisiones y costo</span>
-    </div>
+    <a class="marca" href="./" aria-label="Carbon Route, inicio">
+      <svg class="logo-marca" viewBox="0 0 32 32" aria-hidden="true"><path d="M8 20.6C8 16.5 12 16 16 16s8-.5 8-4.4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="8" cy="24" r="3.4" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="24" cy="8" r="3.8" fill="currentColor"/></svg>
+      <span class="marca-txt"><strong>Carbon<b>Route</b></strong><span>Comparador de rutas logísticas</span></span>
+    </a>
     <nav class="nav" aria-label="Secciones">
       <button class="nav-tab" id="nav-resumen" type="button" aria-current="page">Comparación</button>
       <button class="nav-tab" id="nav-detalle" type="button">Análisis</button>
@@ -295,6 +341,8 @@ footer p{max-width:70ch}
             <div><label for="pz-cap">Capacidad (t)</label><input type="number" id="pz-cap" min="0.05" step="0.05" value="12"></div>
             <div><label for="pz-comb">Combustible</label>
               <select id="pz-comb"><option value="diesel">Diésel</option><option value="bencina">Bencina</option></select></div>
+            <div><label for="pz-cat">Categoría de peaje</label>
+              <select id="pz-cat"><option value="auto">Auto o camioneta</option><option value="cam2" selected>Camión de 2 ejes</option><option value="cam3">Camión de más de 2 ejes</option></select></div>
           </div>
 
           <div>
@@ -320,7 +368,10 @@ footer p{max-width:70ch}
               <p class="res-txt" id="hero-txt"></p>
               <div class="res-stats" id="hero-stats"></div>
               <div class="res-aviso" id="hero-aviso" hidden></div>
-              <button class="enlace" id="btn-detalle" type="button">Ver análisis detallado →</button>
+              <div class="res-acciones">
+                <button class="enlace" id="btn-detalle" type="button">Ver análisis detallado →</button>
+                <button class="boton-sec" id="btn-informe" type="button">Descargar informe PDF</button>
+              </div>
             </div>
           </div>
           <div class="mapa-modo" id="mapa-modo" hidden></div>
@@ -338,7 +389,7 @@ footer p{max-width:70ch}
     <section class="sec primera">
       <div class="sec-head">
         <h2>Datos de cada ruta</h2>
-        <p class="sec-sub">Distancia y velocidad vienen del servicio de rutas. Los peajes se ingresan a mano. Todos los campos son editables.</p>
+        <p class="sec-sub">Distancia y velocidad vienen del servicio de rutas. Los peajes se calculan con las tarifas 2026 del MOP para las plazas troncales que cruza cada ruta. Todos los campos son editables.</p>
       </div>
       <div class="rutas">
         <div class="card ruta a" id="card-a">
@@ -351,6 +402,7 @@ footer p{max-width:70ch}
             <div><label for="va">Velocidad (km/h)</label><input type="number" id="va" min="1" step="0.1" value="72"></div>
             <div><label for="pa">Peajes (CLP)</label><input type="number" id="pa" min="0" step="100" value="2600"></div>
           </div>
+          <p class="peajes-det" id="pj-a"></p>
         </div>
         <div class="card ruta b" id="card-b">
           <div class="ruta-head">
@@ -362,6 +414,7 @@ footer p{max-width:70ch}
             <div><label for="vb">Velocidad (km/h)</label><input type="number" id="vb" min="1" step="0.1" value="80"></div>
             <div><label for="pb">Peajes (CLP)</label><input type="number" id="pb" min="0" step="100" value="5200"></div>
           </div>
+          <p class="peajes-det" id="pj-b"></p>
         </div>
       </div>
       <p class="error" id="ruta-err" hidden style="margin-top:14px"></p>
@@ -459,7 +512,7 @@ footer p{max-width:70ch}
         <p class="fuente"><b>Factores de emisión.</b> Para diésel, HuellaChile (Ministerio del Medio Ambiente) publica del orden de 2,71 kg CO₂e por litro y DEFRA 2025 publica 2,66 kg CO₂e/L para diésel mineral; se adopta 2,70. Para bencina se adopta 2,31 kg CO₂e/L. Ambos valores deben confirmarse con la tabla de fuentes móviles de HuellaChile.</p>
         <p class="fuente"><b>Precios de combustible.</b> Parámetros volátiles durante 2026. Los valores por defecto son referenciales y deben tomarse del informe semanal de la Comisión Nacional de Energía.</p>
         <p class="fuente"><b>Catálogo de vehículos.</b> Los consumos asociados a cada modelo son valores referenciales y editables. En la versión final se cargan desde la base de etiquetado de eficiencia energética vehicular del Ministerio de Energía, que publica rendimiento y emisiones por modelo.</p>
-        <p class="fuente"><b>Peajes.</b> No existe todavía un servicio público que entregue la tarifa de peaje de una ruta. El Portal Único de Tarifas ordenado por el MOP está reglamentado pero aún no opera. Mientras tanto se ingresan a mano; la alternativa es construir una tabla propia con las tarifas publicadas por cada concesionaria.</p>
+        <p class="fuente"><b>Peajes.</b> No existe un servicio público que entregue el costo de peajes de una ruta, así que Carbon Route usa una tabla propia con las 12 plazas troncales entre Los Vilos e Iquique: Ruta 5 (Los Vilos–La Serena, La Serena–Vallenar, Vallenar–Caldera), Autopista de la Región de Antofagasta, Rutas del Loa y Acceso Iquique. Las tarifas son las 2026 publicadas por la Dirección General de Concesiones del MOP y las ubicaciones vienen de OpenStreetMap. Una plaza se cobra si la ruta pasa a menos de 80 m de ella. No se incluyen peajes laterales (accesos a Ovalle, Tongoy, Guanaqueros, Combarbalá) ni pórticos urbanos. La tabla debe actualizarse cada enero, cuando se reajustan las tarifas.</p>
         <p class="fuente"><b>Costo hora conductor, penalización por carga y factor de velocidad.</b> Supuestos del grupo, pendientes de calibración. El servicio de rutas calcula tiempos de automóvil; el factor de velocidad los ajusta a camión.</p>
         <p class="fuente"><b>Servicios externos.</b> Rutas: servidor público de demostración de OSRM. Búsqueda de lugares: Photon y Nominatim. Cartografía: OpenStreetMap. Son servicios gratuitos de uso ligero, no aptos para operación comercial.</p>
       </div>
@@ -467,11 +520,13 @@ footer p{max-width:70ch}
   </div>
 
   <footer>
-    <p>Prototipo académico de la propuesta <i>Plataforma de comparación y optimización de rutas logísticas</i>. Ingeniería y Desarrollo Sostenible.</p>
+    <p><b>Carbon Route</b> · Prototipo académico de la propuesta <i>Plataforma de comparación y optimización de rutas logísticas</i>. Ingeniería y Desarrollo Sostenible.</p>
     <p>María Salas · Benjamín Mundaca · Martín Arancibia · Valentina Vergara</p>
   </footer>
 
 </main>
+
+<section id="informe" aria-hidden="true"></section>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
@@ -1091,13 +1146,13 @@ footer p{max-width:70ch}
           aplicarRuta(res.b, "b");
           estado.capaB = dibujarRuta(res.b.geometry, css("--ruta-b"));
           if(res.falloVia){
-            mostrarError("No se pudo calcular la ruta por el punto intermedio; se usó la alternativa del servicio.");
+            mostrarError("No se pudo pasar por el punto intermedio, así que la ruta B es la alternativa que propuso el servicio. Prueba con un punto intermedio más cercano a una carretera.");
           }
         } else {
           estado.bReal = false;
           estado.corredor.b = "datos ingresados a mano";
-          mostrarError("Se probaron varios desvíos y no apareció un segundo corredor razonable: por ese tramo " +
-            "hay un solo camino. Si conoces una alternativa, escríbela en Punto intermedio y vuelve a calcular.");
+          mostrarError("Por este tramo hay un solo camino razonable, así que no hay ruta B real. " +
+            "Si conoces una alternativa, escríbela en Punto intermedio y vuelve a calcular.");
         }
 
         pintarPunto("origen");
@@ -1106,6 +1161,9 @@ footer p{max-width:70ch}
         estado.trayecto = estado.origen.label + " → " +
           (estado.via && res.viaB ? estado.via.label + " → " : "") + estado.destino.label;
 
+        estado.pjA = detectarPeajes(res.a.geometry && res.a.geometry.coordinates);
+        estado.pjB = res.b ? detectarPeajes(res.b.geometry && res.b.geometry.coordinates) : null;
+        aplicarPeajes();
         estado.calculado = true;
         var capas = [estado.capaA, estado.capaB].filter(Boolean);
         if(mapa && capas.length){
@@ -1115,11 +1173,11 @@ footer p{max-width:70ch}
       })
       .catch(function(err){
         var m = err.message || "", txt;
-        if(m === "geo") txt = "No se pudo encontrar el origen o el destino. Prueba con un nombre más simple, por ejemplo solo la ciudad.";
-        else if(m === "cuota") txt = "El servidor de rutas está saturado. Espera un minuto y vuelve a intentar.";
-        else if(m === "sinruta") txt = "No se encontró una ruta por carretera entre esos puntos.";
-        else if(m.indexOf("http") === 0) txt = "El servidor de rutas respondió con error (" + m + "). Intenta de nuevo en unos segundos.";
-        else txt = "No se pudo conectar con el servidor de rutas (" + m + "). Puedes escribir distancia y velocidad a mano.";
+        if(m === "geo") txt = "No encontramos el origen o el destino. Elige una opción de la lista de sugerencias, escribe solo la ciudad o usa Fijar en el mapa.";
+        else if(m === "cuota") txt = "El servicio de rutas está recibiendo demasiadas consultas. Espera un minuto y presiona Calcular rutas de nuevo.";
+        else if(m === "sinruta") txt = "No hay un camino por carretera entre esos puntos. Revisa que ambos estén conectados por tierra, sin cruces en barco.";
+        else if(m.indexOf("http") === 0) txt = "El servicio de rutas falló al responder. Intenta de nuevo en unos segundos; si sigue fallando, puedes escribir distancia y velocidad a mano en la pestaña Análisis.";
+        else txt = "No hay conexión con el servicio de rutas. Revisa tu internet e intenta de nuevo, o escribe distancia y velocidad a mano en la pestaña Análisis.";
         estado_buscando(null);
         mostrarError(txt);
       })
@@ -1163,6 +1221,86 @@ footer p{max-width:70ch}
     return "por " + principal + " y " + distinto;
   }
 
+
+  /* ---------------- peajes ----------------
+     Plazas troncales del norte con tarifas 2026 publicadas por la
+     Dirección General de Concesiones (MOP), por categoría:
+       auto = autos y camionetas, con o sin remolque
+       cam2 = camiones de dos ejes y camionetas de doble rueda trasera
+       cam3 = camiones de más de dos ejes
+     lat/lon: ubicación aproximada de la plaza. Se cobra si la ruta pasa
+     a menos de RADIO_PEAJE metros. Actualizar cada enero.          */
+  var RADIO_PEAJE = 80;
+  var PEAJES = [
+    { n:"Troncal Sur (Puerto Oscuro)", c:"Ruta 5 · Los Vilos–La Serena",  lat:-31.42015, lon:-71.57071, t:{ auto:4250,  cam2:7600,  cam3:13550 } },
+    { n:"Troncal Norte",               c:"Ruta 5 · Los Vilos–La Serena",  lat:-30.40819, lon:-71.44554, t:{ auto:4250,  cam2:7600,  cam3:13550 } },
+    { n:"Punta Colorada",              c:"Ruta 5 · La Serena–Vallenar",   lat:-29.37101, lon:-71.07315, t:{ auto:3150,  cam2:9400,  cam3:12500 } },
+    { n:"Cachiyuyo",                   c:"Ruta 5 · La Serena–Vallenar",   lat:-29.08674, lon:-70.91695, t:{ auto:3150,  cam2:9400,  cam3:12500 } },
+    { n:"Totoral",                     c:"Ruta 5 · Vallenar–Caldera",     lat:-27.99707, lon:-70.56592, t:{ auto:2900,  cam2:8650,  cam3:11550 } },
+    { n:"Puerto Viejo",                c:"Ruta 5 · Vallenar–Caldera",     lat:-27.34817, lon:-70.63638, t:{ auto:1750,  cam2:5200,  cam3:6900 } },
+    { n:"Troncal Ruta 5 Antofagasta",  c:"Autopista Región de Antofagasta", lat:-23.45384, lon:-70.12519, t:{ auto:2850, cam2:14800, cam3:23150 } },
+    { n:"Troncal Ruta 1 Antofagasta",  c:"Autopista Región de Antofagasta", lat:-23.31056, lon:-70.41905, t:{ auto:1700, cam2:8900,  cam3:13900 } },
+    { n:"Acceso Aeropuerto Antofagasta", c:"Autopista Región de Antofagasta", lat:-23.45156, lon:-70.43122, t:{ auto:1150, cam2:5900, cam3:9250 } },
+    { n:"Cerritos Bayos",              c:"Ruta 25 · Rutas del Loa",       lat:-22.69575, lon:-69.18853, t:{ auto:3350,  cam2:18000, cam3:28150 } },
+    { n:"Troncal Ruta 1 Iquique",      c:"Acceso Iquique",                lat:-20.49559, lon:-70.16172, t:{ auto:1550,  cam2:4700,  cam3:7850 } },
+    { n:"Troncal Ruta 16 Iquique",     c:"Acceso Iquique",                lat:-20.21606, lon:-69.90344, t:{ auto:2350,  cam2:7050,  cam3:11800 } }
+  ];
+  var NOMBRE_CAT = { auto:"auto o camioneta", cam2:"camión de 2 ejes", cam3:"camión de más de 2 ejes" };
+
+  function categoriaDe(v){
+    var c = (v && v.c) || "", n = (v && v.n) || "";
+    if(c === "Tractocamión" || /Tractocami/.test(n)) return "cam3";
+    if(c === "Camión" || c === "Camión liviano" || /Camión simple/.test(n)) return "cam2";
+    if(v && !v.c && v.cap >= 20) return "cam3";
+    if(v && !v.c && v.cap >= 3) return "cam2";
+    return "auto";
+  }
+
+
+  /* distancia en metros de un punto a un tramo recto del trazado
+     (en el desierto los vértices pueden estar a kilómetros entre sí) */
+  function distanciaATramo(p, a, b){
+    var k = Math.PI/180, cosL = Math.cos(p[1]*k), R = 6371000;
+    var ax = (a[0]-p[0])*k*cosL*R, ay = (a[1]-p[1])*k*R;
+    var bx = (b[0]-p[0])*k*cosL*R, by = (b[1]-p[1])*k*R;
+    var dx = bx-ax, dy = by-ay, l2 = dx*dx + dy*dy;
+    var t = l2 ? Math.max(0, Math.min(1, -(ax*dx + ay*dy)/l2)) : 0;
+    var x = ax + t*dx, y = ay + t*dy;
+    return Math.sqrt(x*x + y*y);
+  }
+
+  /* plazas por las que pasa un trazado [[lon,lat],...] */
+  function detectarPeajes(coords){
+    if(!coords || coords.length < 2) return [];
+    return PEAJES.filter(function(pz){
+      var p = [pz.lon, pz.lat];
+      for(var i=1;i<coords.length;i++){
+        var a = coords[i-1], b = coords[i];
+        if(Math.max(a[1],b[1]) < pz.lat-0.01 || Math.min(a[1],b[1]) > pz.lat+0.01) continue;
+        if(Math.max(a[0],b[0]) < pz.lon-0.01 || Math.min(a[0],b[0]) > pz.lon+0.01) continue;
+        if(distanciaATramo(p, a, b) <= RADIO_PEAJE) return true;
+      }
+      return false;
+    });
+  }
+
+  function aplicarPeajes(){
+    var cat = $("pz-cat").value;
+    [["a", estado.pjA], ["b", estado.pjB]].forEach(function(par){
+      var cual = par[0], lista = par[1], nota = $("pj-" + cual);
+      if(!lista){ nota.textContent = ""; return; }
+      var total = 0;
+      lista.forEach(function(pz){ total += pz.t[cat]; });
+      $("p" + cual).value = String(total);
+      if(!lista.length){
+        nota.textContent = "No cruza plazas troncales de la tabla. Si pasa por un peaje no incluido, escríbelo en Peajes.";
+      } else {
+        nota.innerHTML = "<b>Peajes detectados (" + NOMBRE_CAT[cat] + "):</b> " +
+          lista.map(function(pz){ return pz.n + " " + clp(pz.t[cat]); }).join(" · ");
+      }
+    });
+  }
+
   /* ---------------- vehículos ---------------- */
   function vehActual(){
     return {
@@ -1198,7 +1336,9 @@ footer p{max-width:70ch}
           estado.vehId = v.n;
           $("pz-r0").value  = String(v.r0);
           $("pz-cap").value = String(v.cap);
+          $("pz-cat").value = categoriaDe(v);
           caja.hidden = true;
+          aplicarPeajes();
           render();
         });
         caja.appendChild(b);
@@ -1279,7 +1419,7 @@ footer p{max-width:70ch}
     var err = $("ruta-err");
     if(da<=0 || va<=0 || db<=0 || vb<=0){
       err.hidden = false;
-      err.textContent = "La distancia y la velocidad de ambas rutas deben ser mayores que cero.";
+      err.textContent = "Escribe una distancia y una velocidad mayores que cero en ambas rutas para ver la comparación.";
       return;
     }
     err.hidden = true;
@@ -1294,6 +1434,7 @@ footer p{max-width:70ch}
       { lab:"Combustible",          uni:"L",        a:A.C,  b:B.C,  dec:1 },
       { lab:"Emisiones",            uni:"kg CO₂e",  a:A.E,  b:B.E,  dec:1 },
       { lab:"Tiempo",               uni:"h",        a:A.t,  b:B.t,  dec:2 },
+      { lab:"Peajes",               uni:"CLP",      a:A.peaje, b:B.peaje, dec:0, moneda:true },
       { lab:"Costo logístico",      uni:"CLP",      a:A.CL, b:B.CL, dec:0, moneda:true }
     ];
     var tb = $("tbody"); tb.innerHTML = "";
@@ -1446,13 +1587,63 @@ footer p{max-width:70ch}
       vex.hidden = true; haviso.hidden = true;
     }
 
+    estado.ultimo = { nomGan:nomGan, corGan:corGan, frase:frase, veh:veh, carga:carga, r:r, fe:fe, precio:precio, ch:ch,
+                      ne:ne, nc:nc, nt:nt, iA:iA, iB:iB };
+
     /* si la ruta B no la entregó el servicio, decirlo antes que nada */
     if(!estado.bReal){
       haviso.hidden = false;
-      haviso.textContent = "Atención: el servicio entregó una sola ruta, así que los datos de la ruta B " +
-        "los escribiste tú y esta comparación depende de ellos. Para comparar dos rutas reales, agrega un " +
-        "punto intermedio por donde deba pasar la alternativa.";
+      haviso.textContent = "Solo se encontró una ruta. Los datos de la ruta B son manuales; para comparar dos rutas reales, " +
+        "agrega un punto intermedio por donde deba pasar la alternativa.";
     }
+    estado.ultimo.aviso = haviso.hidden ? "" : haviso.textContent;
+  }
+
+
+  /* ---------------- informe PDF ----------------
+     Se arma una versión de una página y se abre el diálogo de impresión,
+     donde se elige "Guardar como PDF".                                  */
+  function esc(t){ var d = document.createElement("span"); d.textContent = t == null ? "" : String(t); return d.innerHTML; }
+
+  function armarInforme(){
+    var u = estado.ultimo;
+    if(!u) return;
+    var hoy = new Date().toLocaleDateString("es-CL", { day:"numeric", month:"long", year:"numeric" });
+    var marca = document.querySelector(".logo-marca").outerHTML;
+    var filas = $("tbody").innerHTML;
+    var kpis = Array.prototype.map.call(document.querySelectorAll("#kpis .kpi"), function(k){
+      return '<div class="inf-kpi"><div>' + esc(k.querySelector(".kpi-lab").textContent) + '</div><strong>' +
+             esc(k.querySelector(".kpi-val").textContent) + '</strong><div>' + esc(k.querySelector(".kpi-pie").textContent) + '</div></div>';
+    }).join("");
+    function peajesTxt(lista, cual){
+      if(!lista) return "Ingresados a mano: " + clp(numVal($("p" + cual), 0));
+      if(!lista.length) return "Sin plazas troncales detectadas";
+      var cat = $("pz-cat").value;
+      return lista.map(function(pz){ return esc(pz.n) + " " + clp(pz.t[cat]); }).join(", ");
+    }
+    $("informe").innerHTML =
+      '<div class="inf-cab"><div class="inf-marca">' + marca + '<span>Carbon<b>Route</b></span></div>' +
+      '<div class="inf-fecha">Informe de comparación de rutas<br>' + esc(hoy) + '</div></div>' +
+      '<h1>' + esc(estado.trayecto || "Comparación de rutas") + '</h1>' +
+      '<div class="inf-datos">' +
+        '<div><span>Vehículo:</span> ' + esc(u.veh.nombre) + '</div>' +
+        '<div><span>Combustible:</span> ' + (u.veh.comb === "diesel" ? "Diésel" : "Bencina") + '</div>' +
+        '<div><span>Carga transportada:</span> ' + nf(u.carga, u.carga < 2 ? 1 : 0) + ' t de ' + nf(u.veh.cap, u.veh.cap < 2 ? 2 : 0) + ' t</div>' +
+        '<div><span>Categoría de peaje:</span> ' + esc(NOMBRE_CAT[$("pz-cat").value]) + '</div>' +
+        '<div><span>Ruta A:</span> ' + esc(estado.corredor.a || "—") + '</div>' +
+        '<div><span>Ruta B:</span> ' + esc(estado.corredor.b || "—") + '</div>' +
+      '</div>' +
+      '<div class="inf-rec"><strong>Ruta recomendada: ' + esc(u.nomGan + (u.corGan ? ", " + u.corGan : "")) + '</strong>' +
+        '<p>' + esc(u.frase) + '</p>' + (u.aviso ? '<p class="inf-aviso">' + esc(u.aviso) + '</p>' : '') + '</div>' +
+      '<h2>Indicadores (ruta B respecto de la ruta A)</h2><div class="inf-kpis">' + kpis + '</div>' +
+      '<h2>Comparación</h2><table><thead><tr><th>Variable</th><th>Ruta A</th><th>Ruta B</th><th>Diferencia</th></tr></thead><tbody>' + filas + '</tbody></table>' +
+      '<h2>Peajes</h2><ul class="inf-lista"><li><b>Ruta A:</b> ' + peajesTxt(estado.pjA, "a") + '</li><li><b>Ruta B:</b> ' + peajesTxt(estado.pjB, "b") + '</li></ul>' +
+      '<h2>Criterios y parámetros</h2><ul class="inf-lista">' +
+        '<li>Pesos: emisiones ' + nf(u.ne*100,0) + '%, costo ' + nf(u.nc*100,0) + '%, tiempo ' + nf(u.nt*100,0) + '%. Índice A ' + nf(u.iA,3) + ', índice B ' + nf(u.iB,3) + '.</li>' +
+        '<li>Consumo base ' + nf(u.veh.r0,1) + ' L/100 km, corregido por carga a ' + nf(u.r,1) + ' L/100 km. Factor de emisión ' + nf(u.fe,2) + ' kg CO₂e/L. Combustible ' + clp(u.precio) + '/L. Hora de conductor ' + clp(u.ch) + '.</li>' +
+      '</ul>' +
+      '<p class="inf-pie">Generado con Carbon Route, prototipo académico. Rutas: OSRM sobre datos de OpenStreetMap. Tarifas de peaje: Dirección General de Concesiones, MOP, 2026. ' +
+        'Los parámetros son referenciales y deben validarse antes de usar estos resultados en decisiones comerciales.</p>';
   }
 
   /* ---------------- arranque ---------------- */
@@ -1461,6 +1652,8 @@ footer p{max-width:70ch}
   ["carga","da","va","pa","db","vb","pb","fe-d","fe-b","pr-d","pr-b","ch","k","fv","we","wc","wt",
    "pz-r0","pz-cap"].forEach(function(id){ $(id).addEventListener("input", render); });
   $("pz-comb").addEventListener("change", render);
+  $("pz-cat").addEventListener("change", function(){ aplicarPeajes(); render(); });
+  $("btn-informe").addEventListener("click", function(){ armarInforme(); window.print(); });
 
   iniciarMapa();
   montarBuscador("origen","sug-origen","origen");
