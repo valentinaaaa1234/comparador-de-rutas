@@ -878,7 +878,10 @@ body:not(.en-mapa) .planificador{display:none}
     try{
       mapa = L.map("mapa",{ scrollWheelZoom:true, zoomControl:false });
       L.control.zoom({ position:"topright" }).addTo(mapa);
-      mapa.fitBounds([[-31.5,-71.8],[-20.0,-68.4]], margenMapa());
+      var zonaInicial = [[-31.5,-71.8],[-20.0,-68.4]];
+      mapa.fitBounds(zonaInicial, margenMapa());
+      /* el tamaño final del mapa se conoce después de cargar la página */
+      setTimeout(function(){ try{ mapa.invalidateSize(); if(!estado.calculado) mapa.fitBounds(zonaInicial, margenMapa()); }catch(e){} }, 300);
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
         maxZoom:18, attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
       }).addTo(mapa);
