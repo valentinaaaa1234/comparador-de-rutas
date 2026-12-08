@@ -4,391 +4,270 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Comparador de Rutas Logísticas</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <style>
 :root{
   color-scheme: light;
-  --bg:#f4f5f9; --card:#ffffff; --soft:#f1f2f7; --soft-2:#e7e9f2;
-  --ink:#1a1b2e; --ink-2:#5f6481; --ink-3:#9397ae; --line:#e8eaf2;
-  --violeta:#6a4df0; --violeta-2:#8b5cf6; --violeta-soft:#efecfe;
-  --ruta-a:#ea6a1f; --ruta-a-soft:#fdeee3;
-  --ruta-b:#4f46e5; --ruta-b-soft:#eceaff;
-  --ok:#07875a; --ok-soft:#e2f5ed;
-  --alerta:#b26a04; --alerta-soft:#fdf0d9;
-  --malo:#cf3838; --malo-soft:#fceaea;
-  --radio:18px;
-  --sombra:0 1px 2px rgba(22,24,48,.04), 0 6px 18px rgba(22,24,48,.06);
-  --fuente:"Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;
-  --mono:"IBM Plex Mono","SFMono-Regular",Consolas,monospace;
+  --bg:#f7f7f5; --card:#ffffff; --soft:#f2f2ef; --soft-2:#e8e8e4;
+  --ink:#15171a; --ink-2:#4b5058; --ink-3:#7c818a; --line:#e3e3de; --line-2:#cfd0ca;
+  --acento:#0e5a4c; --acento-2:#0a4a3e; --acento-soft:#e5efec;
+  --ruta-a:#d4622a; --ruta-a-soft:#fbeee6;
+  --ruta-b:#2f5bd3; --ruta-b-soft:#e8eefb;
+  --ok:#1d7a4f; --ok-soft:#e7f3ec;
+  --alerta:#8f5500; --alerta-soft:#fbf2e1;
+  --malo:#b42318; --malo-soft:#fdecea;
+  --r-sm:6px; --r:10px;
+  --fuente:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--bg); color:var(--ink); font-family:var(--fuente); font-size:15px; line-height:1.6}
-h1,h2,h3{margin:0; font-weight:700; letter-spacing:-.015em; text-wrap:balance}
+body{background:var(--bg); color:var(--ink); font-family:var(--fuente); font-size:15px; line-height:1.55;
+  font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0; font-weight:600; letter-spacing:-.01em}
 p{margin:0}
-.num{font-family:var(--mono); font-variant-numeric:tabular-nums}
-.wrap{max-width:980px; margin:0 auto; padding:0 20px 72px}
+.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:1140px; margin:0 auto; padding:0 24px 64px}
+button{font-family:inherit}
+:focus-visible{outline:2px solid var(--acento); outline-offset:2px}
 
 /* barra superior */
 .topbar{background:var(--card); border-bottom:1px solid var(--line)}
-.topbar-in{max-width:980px; margin:0 auto; padding:16px 20px; display:flex; align-items:center; gap:12px}
-.logo{width:40px; height:40px; border-radius:12px; flex:none; display:flex; align-items:center; justify-content:center;
-  background:linear-gradient(135deg,var(--violeta),var(--violeta-2)); color:#fff}
-.logo svg{width:22px; height:22px}
-.topbar h1{font-size:16.5px; line-height:1.25}
-.topbar p{font-size:12.5px; color:var(--ink-3)}
-.pastilla{margin-left:auto; font-size:11.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase;
-  color:var(--violeta); background:var(--violeta-soft); padding:6px 12px; border-radius:999px}
+.topbar-in{max-width:1140px; margin:0 auto; padding:0 24px; display:flex; align-items:stretch; gap:32px; flex-wrap:wrap}
+.marca{display:flex; flex-direction:column; justify-content:center; padding:14px 0}
+.marca strong{font-size:16px; font-weight:600; line-height:1.3}
+.marca span{font-size:13px; color:var(--ink-3)}
+.nav{display:flex; gap:24px; margin-left:auto; overflow-x:auto}
+.nav-tab{background:none; border:none; border-bottom:2px solid transparent; padding:0 2px; margin-bottom:-1px;
+  font-size:14px; font-weight:500; color:var(--ink-2); cursor:pointer; white-space:nowrap; min-height:52px}
+.nav-tab:hover{color:var(--ink)}
+.nav-tab[aria-current="page"]{color:var(--ink); border-bottom-color:var(--ink)}
+@media (max-width:720px){ .topbar-in{gap:0} .nav{margin-left:0; width:100%} .nav-tab{min-height:44px} }
 
-/* pestañas */
-.tabs{display:flex; gap:8px; margin-top:24px; background:var(--soft); padding:5px; border-radius:14px; width:fit-content; max-width:100%; flex-wrap:wrap}
-.tab{font-family:var(--fuente); font-size:14.5px; font-weight:600; color:var(--ink-2); background:none;
-  border:none; border-radius:10px; padding:9px 18px; cursor:pointer}
-.tab[aria-selected="true"]{background:var(--card); color:var(--ink); box-shadow:var(--sombra)}
-.tab:focus-visible{outline:2px solid var(--violeta); outline-offset:2px}
-
-/* hero */
-.hero{margin-top:26px; border-radius:24px; padding:28px; color:#fff;
-  background:linear-gradient(135deg,var(--violeta) 0%,var(--violeta-2) 100%);
-  box-shadow:0 10px 30px rgba(106,77,240,.26)}
-.hero-lab{display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:600;
-  letter-spacing:.05em; text-transform:uppercase; color:rgba(255,255,255,.82)}
-.hero-lab svg{width:16px; height:16px}
-.hero h2{font-size:clamp(23px,4.2vw,31px); font-weight:800; margin-top:10px; line-height:1.15}
-.hero-via{margin-top:7px; font-size:13.5px; color:rgba(255,255,255,.78)}
-.hero-txt{margin-top:12px; font-size:15px; color:rgba(255,255,255,.92); max-width:56ch}
-.hero-stats{display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px; margin-top:22px}
-.hstat{background:rgba(255,255,255,.16); border-radius:14px; padding:14px 16px; min-width:0}
-.hstat-lab{display:flex; align-items:center; gap:7px; font-size:12px; color:rgba(255,255,255,.85); font-weight:500}
-.hstat-lab svg{width:15px; height:15px; flex:none}
-.hstat-val{font-family:var(--mono); font-size:21px; font-weight:600; margin-top:5px; letter-spacing:-.02em}
-.hero-aviso{margin-top:16px; background:rgba(255,255,255,.18); border-radius:12px; padding:13px 15px; font-size:13.5px}
-
-/* tarjetas y secciones */
-.card{background:var(--card); border-radius:var(--radio); padding:22px; box-shadow:var(--sombra); min-width:0}
-.sec{margin-top:36px}
-.sec-head{display:flex; align-items:center; gap:11px; margin-bottom:6px}
-.sec-ico{width:34px; height:34px; border-radius:11px; flex:none; display:flex; align-items:center; justify-content:center;
-  background:var(--violeta-soft); color:var(--violeta)}
-.sec-ico svg{width:18px; height:18px}
-.sec h2{font-size:19px}
-.sec-sub{color:var(--ink-2); font-size:14px; margin:0 0 18px; max-width:68ch; padding-left:45px}
-@media (max-width:560px){ .sec-sub{padding-left:0} }
+/* secciones */
+.card{background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:20px; min-width:0}
+.sec{margin-top:40px}
+.sec.primera{margin-top:28px}
+.sec-head{margin-bottom:18px}
+.sec h2{font-size:18px}
+.sec-sub{color:var(--ink-2); font-size:14px; margin-top:4px; max-width:70ch}
 
 /* formulario */
-label{display:block; font-size:12px; font-weight:600; letter-spacing:.03em; color:var(--ink-2);
-  text-transform:uppercase; margin-bottom:6px}
+label{display:block; font-size:13px; font-weight:500; color:var(--ink-2); margin-bottom:6px}
+label .opc{font-weight:400; color:var(--ink-3)}
 input[type=text],input[type=number],select{
-  font-family:var(--fuente); font-size:15px; color:var(--ink); background:var(--soft);
-  border:1.5px solid transparent; border-radius:12px; padding:12px 14px; width:100%; min-width:0}
-input[type=number]{font-family:var(--mono); font-variant-numeric:tabular-nums}
-input:hover,select:hover{background:var(--soft-2)}
-input:focus,select:focus{background:var(--card); border-color:var(--violeta); outline:none}
-input[type=range]{width:100%; accent-color:var(--violeta)}
+  font-family:var(--fuente); font-size:15px; color:var(--ink); background:var(--card);
+  border:1px solid var(--line-2); border-radius:var(--r-sm); padding:9px 11px; width:100%; min-width:0;
+  font-variant-numeric:tabular-nums}
+input::placeholder{color:var(--ink-3)}
+input:hover,select:hover{border-color:#b9bab3}
+input:focus,select:focus{border-color:var(--acento); box-shadow:0 0 0 3px var(--acento-soft); outline:none}
+input[type=range]{width:100%; accent-color:var(--acento)}
 .slider-row{display:flex; align-items:center; gap:14px}
-.slider-val{font-family:var(--mono); font-size:15px; font-weight:600; min-width:62px; text-align:right; flex:none}
-.hint{display:block; font-size:12.5px; color:var(--ink-3); margin-top:7px}
-.error{font-size:13.5px; color:var(--malo); font-weight:500}
+.slider-val{font-size:14px; font-weight:500; min-width:56px; text-align:right; flex:none}
+.hint{display:block; font-size:13px; color:var(--ink-3); margin-top:6px}
+.error{font-size:14px; color:var(--malo)}
 
-.boton{font-family:var(--fuente); font-size:15.5px; font-weight:700; color:#fff; border:none; cursor:pointer;
-  background:linear-gradient(135deg,var(--violeta),var(--violeta-2)); border-radius:14px; padding:14px 20px;
-  width:100%; margin-top:20px; display:flex; align-items:center; justify-content:center; gap:9px;
-  box-shadow:0 6px 16px rgba(106,77,240,.3)}
-.boton svg{width:18px; height:18px}
-.boton:disabled{opacity:.42; cursor:default; box-shadow:none}
-.boton:hover:not(:disabled){filter:brightness(1.07)}
-.boton.fantasma{background:var(--card); color:var(--violeta); box-shadow:var(--sombra); margin-top:28px}
+.boton{font-size:15px; font-weight:600; color:#fff; border:none; cursor:pointer; background:var(--acento);
+  border-radius:var(--r-sm); padding:11px 18px; width:100%; margin-top:20px}
+.boton:hover:not(:disabled){background:var(--acento-2)}
+.boton:disabled{background:var(--soft-2); color:var(--ink-3); cursor:not-allowed}
+.btn-hint{text-align:center}
 
 /* origen / destino */
 .od{display:flex; flex-direction:column; gap:16px}
-.od-row{display:grid; grid-template-columns:34px minmax(0,1fr); gap:12px; align-items:center}
-.od-ico{width:34px; height:34px; border-radius:11px; display:flex; align-items:center; justify-content:center; flex:none}
-.od-ico svg{width:17px; height:17px}
-.od-ico.o{background:var(--ruta-a-soft); color:var(--ruta-a)}
-.od-ico.d{background:var(--ruta-b-soft); color:var(--ruta-b)}
-.od-ico.v{background:var(--soft-2); color:var(--ink-2)}
+.od-row{display:grid; grid-template-columns:14px minmax(0,1fr); gap:12px; align-items:start}
+.od-ico{display:block; width:12px; height:12px; border-radius:50%; margin-top:38px; justify-self:center}
+.od-ico.o{border:2px solid var(--ink); background:var(--card)}
+.od-ico.v{width:8px; height:8px; margin-top:40px; background:var(--ink-3)}
+.od-ico.d{background:var(--ink)}
 .od-campo{position:relative; min-width:0}
-.sugerencias{position:absolute; top:calc(100% + 6px); left:0; right:0; z-index:1200; background:var(--card);
-  border-radius:14px; max-height:260px; overflow-y:auto; box-shadow:0 10px 28px rgba(22,24,48,.16); padding:6px}
-.sugerencias button{display:block; width:100%; text-align:left; background:none; border:none; border-radius:10px;
-  padding:10px 12px; font-family:var(--fuente); font-size:14px; color:var(--ink); cursor:pointer; line-height:1.4}
-.sugerencias button:hover,.sugerencias button:focus{background:var(--soft)}
-.sugerencias button b{font-weight:600; display:block}
-.sugerencias button span{color:var(--ink-3); font-size:12.5px}
+.od-acciones{margin-top:4px}
+.mini{font-size:13px; font-weight:500; color:var(--acento); background:none; border:none; padding:2px 0; cursor:pointer}
+.mini:hover{text-decoration:underline}
+.mini[aria-pressed="true"]{font-weight:600; text-decoration:underline}
 
-.divisor{height:1px; background:var(--line); margin:22px 0}
-.dos{display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:20px}
+.sugerencias{position:absolute; top:calc(100% + 4px); left:0; right:0; z-index:1200; background:var(--card);
+  border:1px solid var(--line-2); border-radius:var(--r-sm); max-height:260px; overflow-y:auto;
+  box-shadow:0 8px 24px rgba(20,22,26,.10); padding:4px}
+.sugerencias button{display:block; width:100%; text-align:left; background:none; border:none; border-radius:4px;
+  padding:8px 10px; font-size:14px; color:var(--ink); cursor:pointer; line-height:1.4}
+.sugerencias button:hover,.sugerencias button:focus{background:var(--soft)}
+.sugerencias button b{font-weight:500}
+.sugerencias button span{display:block; color:var(--ink-3); font-size:13px}
+.sug-tag{font-style:normal; font-size:12px; color:var(--ink-3); margin-left:6px}
+.sug-tag.exacta{color:var(--ok)}
+
+.divisor{height:1px; background:var(--line); margin:20px 0}
+.params-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:16px}
+
+/* columnas: formulario | resultado + mapa */
+.layout{display:grid; grid-template-columns:minmax(320px,400px) minmax(0,1fr); gap:24px; align-items:start}
+.lateral{position:sticky; top:16px; min-width:0; display:flex; flex-direction:column; gap:14px}
+@media (max-width:860px){ .layout{grid-template-columns:1fr} .lateral{position:static} }
+
+/* resultado */
+.resultado{background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:18px 20px}
+.res-vacio{color:var(--ink-3); font-size:14px}
+.res-vacio b{color:var(--ink-2); font-weight:500}
+.res-lab{font-size:13px; color:var(--ink-3)}
+.res-tit{display:flex; align-items:center; gap:10px; font-size:21px; margin-top:2px; line-height:1.25}
+.punto{display:inline-block; width:10px; height:10px; border-radius:50%; flex:none}
+.punto.a{background:var(--ruta-a)} .punto.b{background:var(--ruta-b)}
+.res-via{font-size:13px; color:var(--ink-3); margin-top:2px}
+.res-txt{font-size:14px; color:var(--ink-2); margin-top:10px; max-width:62ch}
+.res-stats{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:16px; border-top:1px solid var(--line)}
+.rstat{padding:12px 14px 0 0}
+.rstat + .rstat{padding-left:14px; border-left:1px solid var(--line)}
+.rstat-val{font-size:22px; font-weight:600; letter-spacing:-.01em; line-height:1.2; white-space:nowrap}
+.rstat-val small{font-size:14px; font-weight:400; color:var(--ink-3); margin-left:3px}
+.rstat-lab{font-size:13px; color:var(--ink-3)}
+.res-aviso{margin-top:14px; background:var(--alerta-soft); color:var(--alerta); border-radius:var(--r-sm); padding:10px 12px; font-size:13.5px}
+.enlace{background:none; border:none; padding:0; margin-top:14px; font-size:14px; font-weight:500; color:var(--acento); cursor:pointer}
+.enlace:hover{text-decoration:underline}
 
 /* mapa */
-#mapa{height:400px; border-radius:var(--radio); background:var(--soft-2); box-shadow:var(--sombra)}
-.leyenda{display:flex; flex-wrap:wrap; gap:16px; margin-top:14px; font-size:13px; color:var(--ink-2); font-weight:500}
+#mapa{height:420px; border-radius:var(--r); border:1px solid var(--line); background:var(--soft-2)}
+#mapa.eligiendo{cursor:crosshair}
+.leyenda{display:flex; flex-wrap:wrap; gap:6px 18px; font-size:13px; color:var(--ink-2)}
+.leyenda:empty{display:none}
 .leyenda span{display:flex; align-items:center; gap:8px}
-.swatch{width:20px; height:4px; border-radius:3px; flex:none}
-.marca-rec{font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.04em;
-  background:var(--ok-soft); color:var(--ok); padding:3px 9px; border-radius:999px}
-.aviso{border-radius:14px; padding:14px 16px; font-size:13.5px; margin-top:16px;
-  background:var(--malo-soft); color:var(--malo); font-weight:500}
+.leyenda em{font-style:normal; color:var(--ok); font-weight:500}
+.swatch{width:18px; height:3px; border-radius:2px; flex:none}
+.mapa-modo{background:var(--acento-soft); color:var(--acento); border-radius:var(--r-sm); padding:9px 12px; font-size:13.5px; font-weight:500}
+.aviso{border-radius:var(--r-sm); padding:10px 12px; font-size:13.5px; background:var(--malo-soft); color:var(--malo)}
+.pin-mapa{background:none; border:none}
 
 /* tarjetas de ruta */
-.rutas{display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:20px}
-.ruta{position:relative; overflow:hidden}
-.ruta::before{content:""; position:absolute; left:0; top:0; bottom:0; width:5px}
-.ruta.a::before{background:var(--ruta-a)}
-.ruta.b::before{background:var(--ruta-b)}
-.ruta.rec{box-shadow:0 0 0 2px var(--ok), var(--sombra)}
-.ruta-head{display:flex; align-items:center; gap:11px; margin-bottom:18px}
-.ruta-ico{width:36px; height:36px; border-radius:12px; display:flex; align-items:center; justify-content:center; flex:none}
-.ruta-ico svg{width:18px; height:18px}
-.ruta.a .ruta-ico{background:var(--ruta-a-soft); color:var(--ruta-a)}
-.ruta.b .ruta-ico{background:var(--ruta-b-soft); color:var(--ruta-b)}
-.ruta-head strong{font-size:15.5px; font-weight:700; min-width:0; overflow-wrap:anywhere}
-.ruta-head em{display:block; font-style:normal; font-size:12px; color:var(--ink-3); font-weight:500}
+.rutas{display:grid; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); gap:16px}
+.ruta.rec{border-color:var(--ok)}
+.ruta-head{display:flex; align-items:baseline; gap:10px; margin-bottom:16px}
+.ruta-head .punto{transform:translateY(-1px)}
+.ruta-head strong{font-size:15px; font-weight:600}
+.ruta-head em{display:block; font-style:normal; font-size:13px; color:var(--ink-3)}
 .ruta-campos{display:grid; grid-template-columns:repeat(auto-fit,minmax(118px,1fr)); gap:14px}
 
 /* tabla */
-.tabla-box{overflow-x:auto; border-radius:var(--radio); background:var(--card); box-shadow:var(--sombra)}
+.tabla-box{overflow-x:auto; border-radius:var(--r); background:var(--card); border:1px solid var(--line)}
 table{border-collapse:collapse; width:100%; min-width:520px}
-th,td{padding:14px 18px; text-align:right; font-size:14px; border-bottom:1px solid var(--line)}
+th,td{padding:11px 16px; text-align:right; font-size:14px; border-bottom:1px solid var(--line)}
 th:first-child,td:first-child{text-align:left}
-thead th{font-size:11px; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-3); font-weight:700}
-thead th.ca{color:var(--ruta-a)} thead th.cb{color:var(--ruta-b)}
+thead th{font-size:13px; color:var(--ink-3); font-weight:500; background:var(--soft)}
+thead th.ca,thead th.cb{color:var(--ink-2)}
+thead th .punto{margin-right:6px; vertical-align:1px}
 tbody tr:last-child td{border-bottom:none}
-tbody td:not(:first-child){font-family:var(--mono); font-variant-numeric:tabular-nums}
-td.mejor{font-weight:600; color:var(--ink)}
+td.mejor{font-weight:600}
 td.dif{color:var(--ink-2); font-size:13px}
-.unidad{color:var(--ink-3); font-size:12px; font-weight:400}
+.unidad{color:var(--ink-3); font-size:13px}
 
 /* barras */
-.barras{display:grid; grid-template-columns:repeat(auto-fit,minmax(196px,1fr)); gap:18px; margin-top:20px}
-.bgrupo{background:var(--card); border-radius:var(--radio); padding:18px; box-shadow:var(--sombra); min-width:0}
-.bgrupo-tit{display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:600; color:var(--ink-2); margin-bottom:14px}
-.bgrupo-tit svg{width:16px; height:16px; color:var(--ink-3)}
-.brow{display:grid; grid-template-columns:18px 1fr; gap:9px; align-items:center; margin-bottom:9px}
+.barras{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; margin-top:16px}
+.bgrupo{background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:16px; min-width:0}
+.bgrupo-tit{font-size:13px; font-weight:500; color:var(--ink-2); margin-bottom:12px}
+.brow{display:grid; grid-template-columns:14px 1fr; gap:8px; align-items:center; margin-bottom:8px}
 .brow:last-child{margin-bottom:0}
-.blabel{font-family:var(--mono); font-size:11px; font-weight:600; color:var(--ink-3)}
+.blabel{font-size:12px; font-weight:600; color:var(--ink-3)}
 .bbar{min-width:0}
-.btrack{background:var(--soft); border-radius:999px; height:9px; overflow:hidden}
-.bfill{height:100%; border-radius:999px; transition:width .3s ease}
+.btrack{background:var(--soft); border-radius:2px; height:8px; overflow:hidden}
+.bfill{height:100%; border-radius:2px; transition:width .3s ease}
 .bfill.a{background:var(--ruta-a)} .bfill.b{background:var(--ruta-b)}
-.bval{font-family:var(--mono); font-size:12.5px; font-weight:500; color:var(--ink-2); margin-top:4px; display:block}
+.bval{font-size:13px; color:var(--ink-2); margin-top:3px; display:block}
 
 /* indicadores */
-.kpis{display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:18px}
-.kpi{background:var(--card); border-radius:var(--radio); padding:20px; box-shadow:var(--sombra); min-width:0}
-.kpi-top{display:flex; align-items:center; gap:11px; margin-bottom:14px}
-.kpi-ico{width:38px; height:38px; border-radius:12px; display:flex; align-items:center; justify-content:center; flex:none}
-.kpi-ico svg{width:19px; height:19px}
-.kpi-lab{font-size:12.5px; font-weight:600; color:var(--ink-2); line-height:1.3}
-.kpi-val{font-family:var(--mono); font-size:27px; font-weight:600; letter-spacing:-.025em; line-height:1.1}
+.kpis{display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:16px}
+.kpi{background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:16px 18px; min-width:0}
+.kpi-lab{font-size:13px; color:var(--ink-2)}
+.kpi-val{font-size:26px; font-weight:600; letter-spacing:-.015em; line-height:1.2; margin-top:6px}
 .kpi-val.pos{color:var(--ok)} .kpi-val.neg{color:var(--malo)}
-.kpi-pie{font-size:12.5px; color:var(--ink-3); margin-top:6px}
-.kpi-form{font-family:var(--mono); font-size:10.5px; color:var(--ink-3); margin-top:14px; padding-top:12px; border-top:1px solid var(--line)}
+.kpi-pie{font-size:13px; color:var(--ink-3); margin-top:4px}
 
 /* recomendación */
-.veredicto{border-radius:var(--radio); padding:22px}
-.veredicto.ok{background:var(--ok-soft)}
-.veredicto.alerta{background:var(--alerta-soft)}
-.ver-head{display:flex; align-items:center; gap:12px}
-.ver-ico{width:40px; height:40px; border-radius:13px; display:flex; align-items:center; justify-content:center; flex:none; color:#fff}
-.ver-ico svg{width:20px; height:20px}
-.veredicto.ok .ver-ico{background:var(--ok)}
-.veredicto.alerta .ver-ico{background:var(--alerta)}
-.ver-tit{font-size:18px; font-weight:700}
-.veredicto.ok .ver-tit{color:var(--ok)} .veredicto.alerta .ver-tit{color:var(--alerta)}
-.ver-txt{margin-top:12px; font-size:14.5px}
-.ver-extra{margin-top:14px; padding:14px 16px; border-radius:12px; background:rgba(255,255,255,.65); font-size:13.5px; color:var(--ink-2)}
-.pesos{display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:22px; margin-top:20px}
-.indice{display:flex; flex-wrap:wrap; gap:12px; margin-top:20px}
-.ipill{font-size:13px; font-weight:500; padding:9px 15px; border-radius:999px; background:var(--card); box-shadow:var(--sombra)}
-.ipill b{font-family:var(--mono); font-weight:600}
-.ipill.a b{color:var(--ruta-a)} .ipill.b b{color:var(--ruta-b)}
+.veredicto{background:var(--card); border:1px solid var(--line); border-left:3px solid var(--ok); border-radius:var(--r); padding:18px 20px}
+.veredicto.alerta{border-left-color:var(--alerta)}
+.ver-head{display:flex; align-items:center; gap:10px}
+.ver-ico{display:flex; flex:none; color:var(--ok)}
+.veredicto.alerta .ver-ico{color:var(--alerta)}
+.ver-ico svg{width:18px; height:18px}
+.ver-tit{font-size:17px; font-weight:600}
+.ver-txt{margin-top:8px; font-size:14.5px; color:var(--ink-2)}
+.ver-extra{margin-top:12px; padding:10px 12px; border-radius:var(--r-sm); background:var(--alerta-soft); color:var(--alerta); font-size:13.5px}
+.indice{display:flex; flex-wrap:wrap; gap:6px 24px; margin-top:14px; font-size:14px; color:var(--ink-2)}
+.indice b{font-weight:600; color:var(--ink)}
+.pesos{display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:20px; margin-top:20px}
 
-details.params{background:var(--card); border-radius:var(--radio); box-shadow:var(--sombra); margin-top:24px}
-details.params summary{padding:18px 22px; cursor:pointer; font-weight:700; font-size:15px;
-  list-style:none; display:flex; align-items:center; gap:11px}
-details.params summary::-webkit-details-marker{display:none}
-details.params summary svg{width:18px; height:18px; color:var(--violeta)}
-.params-body{padding:0 22px 22px}
-.params-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(195px,1fr)); gap:18px; margin-top:4px}
-.fuente{font-size:13px; color:var(--ink-2); margin-top:18px; padding:14px 16px; background:var(--soft); border-radius:12px}
+/* metodología */
+.formulas{display:grid; grid-template-columns:minmax(0,1fr); gap:0}
+.formula{display:grid; grid-template-columns:minmax(220px,300px) minmax(0,1fr); gap:6px 24px; padding:12px 0; border-bottom:1px solid var(--line); align-items:center}
+.formula:last-child{border-bottom:none}
+.formula .tex{font-size:15px; overflow-x:auto}
+.formula p{font-size:14px; color:var(--ink-2)}
+@media (max-width:640px){ .formula{grid-template-columns:1fr} }
+.fuentes{margin-top:8px}
+.fuente{font-size:14px; color:var(--ink-2); padding:12px 0; border-bottom:1px solid var(--line); max-width:80ch}
+.fuente:last-child{border-bottom:none}
 .fuente b{color:var(--ink); font-weight:600}
 
-
-
-.pin-mapa{background:none; border:none}
-.od-acciones{display:flex; gap:8px; margin-top:7px; flex-wrap:wrap}
-.mini{font-family:var(--fuente); font-size:12.5px; font-weight:600; color:var(--violeta);
-  background:var(--violeta-soft); border:none; border-radius:9px; padding:6px 11px; cursor:pointer;
-  display:flex; align-items:center; gap:6px}
-.mini svg{width:14px; height:14px}
-.mini:hover{filter:brightness(.96)}
-.mini[aria-pressed="true"]{background:var(--violeta); color:#fff}
-.mini:focus-visible{outline:2px solid var(--violeta); outline-offset:2px}
-.sug-tag{display:inline-block; font-size:10.5px; font-weight:700; letter-spacing:.04em;
-  text-transform:uppercase; padding:2px 7px; border-radius:999px; margin-left:7px; vertical-align:1px}
-.sug-tag.exacta{background:var(--ok-soft); color:var(--ok)}
-.sug-tag.calle{background:var(--soft-2); color:var(--ink-3)}
-.mapa-modo{background:var(--violeta-soft); color:var(--violeta); border-radius:12px;
-  padding:11px 14px; font-size:13.5px; font-weight:600; margin-top:12px}
-#mapa.eligiendo{cursor:crosshair}
-
-/* menu lateral */
-.menu-btn{width:40px; height:40px; border-radius:12px; flex:none; border:none; cursor:pointer;
-  background:var(--soft); color:var(--ink); display:flex; align-items:center; justify-content:center}
-.menu-btn:hover{background:var(--soft-2)}
-.menu-btn:focus-visible{outline:2px solid var(--violeta); outline-offset:2px}
-.menu-btn svg{width:21px; height:21px}
-.fondo{position:fixed; inset:0; background:rgba(26,27,46,.45); z-index:1900;
-  opacity:0; pointer-events:none; transition:opacity .22s ease}
-.fondo.visible{opacity:1; pointer-events:auto}
-.cajon{position:fixed; top:0; left:0; bottom:0; width:min(300px,85vw); z-index:2000;
-  background:var(--card); box-shadow:4px 0 28px rgba(22,24,48,.18);
-  transform:translateX(-100%); transition:transform .24s ease;
-  display:flex; flex-direction:column; padding:20px}
-.cajon.abierto{transform:translateX(0)}
-.cajon-top{display:flex; align-items:center; gap:10px; margin-bottom:22px}
-.cajon-top strong{font-size:15px; font-weight:700; line-height:1.3}
-.cajon-cerrar{margin-left:auto; width:34px; height:34px; border-radius:10px; border:none; cursor:pointer;
-  background:var(--soft); color:var(--ink-2); display:flex; align-items:center; justify-content:center}
-.cajon-cerrar:hover{background:var(--soft-2)}
-.cajon-cerrar svg{width:17px; height:17px}
-.cajon-lab{font-size:11px; font-weight:700; letter-spacing:.07em; text-transform:uppercase;
-  color:var(--ink-3); margin-bottom:10px}
-.cajon-nav{display:flex; flex-direction:column; gap:6px}
-.cajon-item{display:flex; align-items:center; gap:12px; width:100%; text-align:left; cursor:pointer;
-  font-family:var(--fuente); font-size:14.5px; font-weight:600; color:var(--ink-2);
-  background:none; border:none; border-radius:12px; padding:12px 14px}
-.cajon-item svg{width:18px; height:18px; flex:none}
-.cajon-item:hover{background:var(--soft)}
-.cajon-item[aria-current="page"]{background:var(--violeta-soft); color:var(--violeta)}
-.cajon-item:focus-visible{outline:2px solid var(--violeta); outline-offset:2px}
-.cajon-pie{margin-top:auto; font-size:12px; color:var(--ink-3); line-height:1.5}
-@media (prefers-reduced-motion:reduce){ .cajon,.fondo{transition:none} }
-
-footer{margin-top:44px; padding-top:26px; border-top:1px solid var(--line); color:var(--ink-3); font-size:13px}
-footer p{margin-bottom:7px}
-.formulas{font-family:var(--mono); font-size:12px; color:var(--ink-2); margin-top:14px; line-height:2;
-  background:var(--card); border-radius:14px; padding:16px 18px}
+footer{margin-top:56px; padding-top:20px; border-top:1px solid var(--line); color:var(--ink-3); font-size:13px;
+  display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px 32px}
+footer p{max-width:70ch}
 @media (prefers-reduced-motion:reduce){.bfill{transition:none}}
 </style>
 </head>
 <body>
 
-<div class="topbar">
+<header class="topbar">
   <div class="topbar-in">
-    <button class="menu-btn" id="menu-btn" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="cajon">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
-    </button>
-    <span class="logo" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="6" cy="19" r="2.2"></circle><circle cx="18" cy="5" r="2.2"></circle>
-        <path d="M8.2 19h5.3a3.5 3.5 0 0 0 0-7h-3a3.5 3.5 0 0 1 0-7h5.3"></path>
-      </svg>
-    </span>
-    <div>
-      <h1>Comparador de rutas logísticas</h1>
-      <p>Distancia, combustible, emisiones y costo</p>
+    <div class="marca">
+      <strong>Comparador de rutas logísticas</strong>
+      <span>Distancia, combustible, emisiones y costo</span>
     </div>
-    <span class="pastilla">Prototipo</span>
+    <nav class="nav" aria-label="Secciones">
+      <button class="nav-tab" id="nav-resumen" type="button" aria-current="page">Comparación</button>
+      <button class="nav-tab" id="nav-detalle" type="button">Análisis detallado</button>
+      <button class="nav-tab" id="nav-metodo" type="button">Metodología</button>
+    </nav>
   </div>
-</div>
+</header>
 
-<div class="fondo" id="fondo"></div>
-<nav class="cajon" id="cajon" aria-label="Secciones del sitio" aria-hidden="true">
-  <div class="cajon-top">
-    <span class="logo" aria-hidden="true">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="6" cy="19" r="2.2"></circle><circle cx="18" cy="5" r="2.2"></circle>
-        <path d="M8.2 19h5.3a3.5 3.5 0 0 0 0-7h-3a3.5 3.5 0 0 1 0-7h5.3"></path>
-      </svg>
-    </span>
-    <strong>Comparador<br>de rutas</strong>
-    <button class="cajon-cerrar" id="cajon-cerrar" type="button" aria-label="Cerrar menú">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
-    </button>
-  </div>
-  <p class="cajon-lab">Secciones</p>
-  <div class="cajon-nav">
-    <button class="cajon-item" id="nav-resumen" type="button" aria-current="page">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 6-9 12-9 12s-9-6-9-12a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-      Resumen
-    </button>
-    <button class="cajon-item" id="nav-detalle" type="button">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"></path><path d="M10 20V4"></path><path d="M16 20v-7"></path><path d="M22 20H2"></path></svg>
-      Análisis detallado
-    </button>
-  </div>
-  <p class="cajon-pie">Prototipo académico.<br>Ingeniería y Desarrollo Sostenible.</p>
-</nav>
+<main class="wrap">
 
-<div class="wrap">
-
-  <!-- ===================== RESUMEN ===================== -->
+  <!-- ===================== COMPARACIÓN ===================== -->
   <div id="vista-resumen">
-
-    <div class="hero">
-      <span class="hero-lab">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5l2.6 5.6 6 .8-4.4 4.2 1.1 6.1L12 16.3 6.7 19.2l1.1-6.1L3.4 8.9l6-.8z"></path></svg>
-        Ruta recomendada
-      </span>
-      <h2 id="hero-ruta">—</h2>
-      <p class="hero-via" id="hero-via"></p>
-      <p class="hero-txt" id="hero-txt">—</p>
-      <div class="hero-stats" id="hero-stats"></div>
-      <div class="hero-aviso" id="hero-aviso" hidden></div>
-    </div>
-
-    <section class="sec">
+    <section class="sec primera">
       <div class="sec-head">
-        <span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 6-9 12-9 12s-9-6-9-12a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></span>
         <h2>Planificar comparación</h2>
+        <p class="sec-sub">Ingresa origen y destino. La ruta alternativa se busca automáticamente por otro corredor.</p>
       </div>
-      <p class="sec-sub">Escribe el origen y el destino; acepta direcciones con calle y número, por ejemplo <i>Balmaceda 1341, La Serena</i>. Si la dirección exacta no aparece, usa <i>Fijar en el mapa</i> o pega las coordenadas. La página busca sola una segunda ruta por otro corredor; el punto intermedio solo se usa si quieres forzar un paso determinado. En vehículo escribe la marca y elige el modelo: el consumo y la capacidad se completan solos.</p>
 
-      <div class="dos" style="align-items:start">
+      <div class="layout">
         <div class="card">
           <div class="od">
             <div class="od-row">
-              <span class="od-ico o" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 6-9 12-9 12s-9-6-9-12a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></span>
+              <span class="od-ico o" aria-hidden="true"></span>
               <div class="od-campo">
                 <label for="origen">Origen</label>
-                <input type="text" id="origen" placeholder="Balmaceda 1341, La Serena" autocomplete="off">
+                <input type="text" id="origen" placeholder="Dirección, ciudad o coordenadas" autocomplete="off">
                 <div class="sugerencias" id="sug-origen" hidden></div>
-                <div class="od-acciones">
-                  <button class="mini" id="pin-origen" type="button" aria-pressed="false">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 6-9 12-9 12s-9-6-9-12a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>
-                    Fijar en el mapa
-                  </button>
-                </div>
+                <div class="od-acciones"><button class="mini" id="pin-origen" type="button" aria-pressed="false">Fijar en el mapa</button></div>
               </div>
             </div>
             <div class="od-row">
-              <span class="od-ico v" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v8M8 12h8"></path></svg></span>
+              <span class="od-ico v" aria-hidden="true"></span>
               <div class="od-campo">
-                <label for="via">Punto intermedio <span style="text-transform:none; font-weight:500; color:var(--ink-3)">(opcional, solo si quieres forzar un paso)</span></label>
-                <input type="text" id="via" placeholder="Tocopilla" autocomplete="off">
+                <label for="via">Punto intermedio <span class="opc">(opcional)</span></label>
+                <input type="text" id="via" placeholder="Para forzar un paso, ej. Tocopilla" autocomplete="off">
                 <div class="sugerencias" id="sug-via" hidden></div>
-                <div class="od-acciones">
-                  <button class="mini" id="pin-via" type="button" aria-pressed="false">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"></circle><path d="M12 8v8M8 12h8"></path></svg>
-                    Fijar en el mapa
-                  </button>
-                </div>
+                <div class="od-acciones"><button class="mini" id="pin-via" type="button" aria-pressed="false">Fijar en el mapa</button></div>
               </div>
             </div>
             <div class="od-row">
-              <span class="od-ico d" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V4"></path><path d="M4 5h11l-1.6 3.4L15 12H4"></path></svg></span>
+              <span class="od-ico d" aria-hidden="true"></span>
               <div class="od-campo">
                 <label for="destino">Destino</label>
-                <input type="text" id="destino" placeholder="Av. Angamos 601, Antofagasta" autocomplete="off">
+                <input type="text" id="destino" placeholder="Dirección, ciudad o coordenadas" autocomplete="off">
                 <div class="sugerencias" id="sug-destino" hidden></div>
-                <div class="od-acciones">
-                  <button class="mini" id="pin-destino" type="button" aria-pressed="false">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V4"></path><path d="M4 5h11l-1.6 3.4L15 12H4"></path></svg>
-                    Fijar en el mapa
-                  </button>
-                </div>
+                <div class="od-acciones"><button class="mini" id="pin-destino" type="button" aria-pressed="false">Fijar en el mapa</button></div>
               </div>
             </div>
           </div>
@@ -398,7 +277,7 @@ footer p{margin-bottom:7px}
           <div style="margin-bottom:16px">
             <div class="od-campo">
               <label for="veh">Vehículo</label>
-              <input type="text" id="veh" placeholder="Escribe la marca, por ejemplo Kia" autocomplete="off">
+              <input type="text" id="veh" placeholder="Marca o modelo, ej. Volvo FH" autocomplete="off">
               <div class="sugerencias" id="sug-veh" hidden></div>
             </div>
             <span class="hint" id="veh-hint"></span>
@@ -406,7 +285,7 @@ footer p{margin-bottom:7px}
 
           <div class="params-grid" style="margin-bottom:18px">
             <div><label for="pz-r0">Consumo (L/100 km)</label><input type="number" id="pz-r0" min="1" step="0.1" value="22"></div>
-            <div><label for="pz-cap">Capacidad de carga (t)</label><input type="number" id="pz-cap" min="0.05" step="0.05" value="12"></div>
+            <div><label for="pz-cap">Capacidad (t)</label><input type="number" id="pz-cap" min="0.05" step="0.05" value="12"></div>
             <div><label for="pz-comb">Combustible</label>
               <select id="pz-comb"><option value="diesel">Diésel</option><option value="bencina">Bencina</option></select></div>
           </div>
@@ -415,47 +294,50 @@ footer p{margin-bottom:7px}
             <label for="carga">Carga transportada</label>
             <div class="slider-row">
               <input type="range" id="carga" min="0" max="12" step="1" value="12">
-              <span class="slider-val num" id="carga-out">12 t</span>
+              <span class="slider-val" id="carga-out">12 t</span>
             </div>
             <span class="hint" id="carga-hint"></span>
           </div>
 
-          <button class="boton" id="btn-calcular" type="button" disabled>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
-            Calcular rutas
-          </button>
+          <button class="boton" id="btn-calcular" type="button" disabled>Calcular rutas</button>
+          <span class="hint btn-hint" id="btn-hint">Completa origen y destino para calcular.</span>
         </div>
 
-        <div style="min-width:0">
-          <div id="mapa"></div>
+        <div class="lateral">
+          <div class="resultado" id="resultado" aria-live="polite">
+            <p class="res-vacio" id="res-vacio">Completa origen y destino y presiona <b>Calcular rutas</b> para ver qué ruta conviene.</p>
+            <div id="res-lleno" hidden>
+              <p class="res-lab">Ruta recomendada</p>
+              <h2 class="res-tit"><i class="punto" id="res-punto"></i><span id="hero-ruta">—</span></h2>
+              <p class="res-via" id="hero-via"></p>
+              <p class="res-txt" id="hero-txt"></p>
+              <div class="res-stats" id="hero-stats"></div>
+              <div class="res-aviso" id="hero-aviso" hidden></div>
+              <button class="enlace" id="btn-detalle" type="button">Ver análisis detallado →</button>
+            </div>
+          </div>
           <div class="mapa-modo" id="mapa-modo" hidden></div>
-          <div class="leyenda" id="leyenda"></div>
           <div class="aviso" id="error-api" hidden></div>
+          <div id="mapa"></div>
+          <div class="leyenda" id="leyenda"></div>
         </div>
       </div>
-
-      <button class="boton fantasma" id="btn-detalle" type="button">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"></path><path d="M10 20V4"></path><path d="M16 20v-7"></path><path d="M22 20H2"></path></svg>
-        Ver análisis detallado
-      </button>
     </section>
   </div>
 
   <!-- ===================== DETALLE ===================== -->
   <div id="vista-detalle" hidden>
 
-    <section class="sec" style="margin-top:24px">
+    <section class="sec primera">
       <div class="sec-head">
-        <span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 20l-5.5 2V6L9 4m0 16l6-2m-6 2V4m6 14l5.5 2V4L15 6m0 12V6M9 4l6 2"></path></svg></span>
         <h2>Datos de cada ruta</h2>
+        <p class="sec-sub">Distancia y velocidad vienen del servicio de rutas. Los peajes se ingresan a mano. Todos los campos son editables.</p>
       </div>
-      <p class="sec-sub">La distancia y la velocidad las entrega el servicio de rutas. Los peajes se ingresan a mano porque ningún servicio público los informa todavía. Todos los campos son editables.</p>
-
       <div class="rutas">
         <div class="card ruta a" id="card-a">
           <div class="ruta-head">
-            <span class="ruta-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20l4-16"></path><path d="M17 20l4-16"></path><path d="M12 5v2m0 4v2m0 4v2"></path></svg></span>
-            <div style="min-width:0"><strong id="nom-a">Ruta de referencia</strong><em id="em-a">Alternativa A</em></div>
+            <i class="punto a" aria-hidden="true"></i>
+            <div style="min-width:0"><strong id="nom-a">Ruta A</strong><em id="em-a"></em></div>
           </div>
           <div class="ruta-campos">
             <div><label for="da">Distancia (km)</label><input type="number" id="da" min="1" step="0.1" value="215"></div>
@@ -465,8 +347,8 @@ footer p{margin-bottom:7px}
         </div>
         <div class="card ruta b" id="card-b">
           <div class="ruta-head">
-            <span class="ruta-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20l4-16"></path><path d="M17 20l4-16"></path><path d="M12 5v2m0 4v2m0 4v2"></path></svg></span>
-            <div style="min-width:0"><strong id="nom-b">Ruta alternativa</strong><em id="em-b">Alternativa B</em></div>
+            <i class="punto b" aria-hidden="true"></i>
+            <div style="min-width:0"><strong id="nom-b">Ruta B</strong><em id="em-b"></em></div>
           </div>
           <div class="ruta-campos">
             <div><label for="db">Distancia (km)</label><input type="number" id="db" min="1" step="0.1" value="258"></div>
@@ -480,13 +362,12 @@ footer p{margin-bottom:7px}
 
     <section class="sec">
       <div class="sec-head">
-        <span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10"></path><path d="M10 20V4"></path><path d="M16 20v-7"></path><path d="M22 20H2"></path></svg></span>
         <h2>Comparación de variables</h2>
+        <p class="sec-sub">El consumo se corrige según la carga transportada (ver Metodología).</p>
       </div>
-      <p class="sec-sub">El rendimiento del vehículo se corrige por la carga antes de calcular el consumo: <span class="num">r = r₀ + k · q</span>.</p>
       <div class="tabla-box">
         <table>
-          <thead><tr><th>Magnitud</th><th class="ca" id="th-a">Ruta A</th><th class="cb" id="th-b">Ruta B</th><th>Diferencia</th></tr></thead>
+          <thead><tr><th>Variable</th><th class="ca"><i class="punto a"></i><span id="th-a">Ruta A</span></th><th class="cb"><i class="punto b"></i><span id="th-b">Ruta B</span></th><th>Diferencia</th></tr></thead>
           <tbody id="tbody"></tbody>
         </table>
       </div>
@@ -495,21 +376,19 @@ footer p{margin-bottom:7px}
 
     <section class="sec">
       <div class="sec-head">
-        <span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15 5 17 4 19 2c1 2 2 4.2 2 8a7 7 0 0 1-10 10z"></path><path d="M2 21c0-3 1.9-5.9 4.5-7.5"></path></svg></span>
         <h2>Emisiones e indicadores</h2>
+        <p class="sec-sub">Diferencia de la ruta B respecto de la ruta A. Un valor positivo indica que B es mejor.</p>
       </div>
-      <p class="sec-sub">Los cuatro indicadores comparan la ruta alternativa contra la de referencia. Un valor positivo significa que la alternativa mejora respecto de la ruta A.</p>
       <div class="kpis" id="kpis"></div>
     </section>
 
     <section class="sec">
       <div class="sec-head">
-        <span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"></circle><path d="M8.5 14L7 22l5-2.6L17 22l-1.5-8"></path></svg></span>
-        <h2>Recomendación de ruta</h2>
+        <h2>Recomendación</h2>
+        <p class="sec-sub">Cada criterio se normaliza respecto de la mejor alternativa y se pondera según los pesos que elijas.</p>
       </div>
-      <p class="sec-sub">Cada criterio se normaliza respecto de la mejor alternativa y se pondera. Los pesos son configurables: una empresa con compromisos de carbono y otra con márgenes estrechos no deberían recibir la misma recomendación.</p>
 
-      <div class="veredicto ok" id="veredicto">
+      <div class="veredicto" id="veredicto">
         <div class="ver-head">
           <span class="ver-ico" aria-hidden="true" id="ver-ico"></span>
           <span class="ver-tit" id="ver-tit">—</span>
@@ -521,54 +400,74 @@ footer p{margin-bottom:7px}
       <div class="indice" id="indice"></div>
 
       <div class="pesos">
-        <div><label for="we">Peso · emisiones</label>
-          <div class="slider-row"><input type="range" id="we" min="0" max="100" step="5" value="50"><span class="slider-val num" id="we-out">50%</span></div></div>
-        <div><label for="wc">Peso · costo</label>
-          <div class="slider-row"><input type="range" id="wc" min="0" max="100" step="5" value="30"><span class="slider-val num" id="wc-out">30%</span></div></div>
-        <div><label for="wt">Peso · tiempo</label>
-          <div class="slider-row"><input type="range" id="wt" min="0" max="100" step="5" value="20"><span class="slider-val num" id="wt-out">20%</span></div></div>
+        <div><label for="we">Peso de emisiones</label>
+          <div class="slider-row"><input type="range" id="we" min="0" max="100" step="5" value="50"><span class="slider-val" id="we-out">50%</span></div></div>
+        <div><label for="wc">Peso de costo</label>
+          <div class="slider-row"><input type="range" id="wc" min="0" max="100" step="5" value="30"><span class="slider-val" id="wc-out">30%</span></div></div>
+        <div><label for="wt">Peso de tiempo</label>
+          <div class="slider-row"><input type="range" id="wt" min="0" max="100" step="5" value="20"><span class="slider-val" id="wt-out">20%</span></div></div>
       </div>
-      <span class="hint" id="peso-hint" style="margin-top:14px"></span>
+      <span class="hint" id="peso-hint" style="margin-top:12px"></span>
+    </section>
+  </div>
 
-      <details class="params">
-        <summary>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"></path></svg>
-          Parámetros y factores de referencia
-        </summary>
-        <div class="params-body">
-          <div class="params-grid">
-            <div><label for="fe-d">Factor emisión diésel (kg CO₂e/L)</label><input type="number" id="fe-d" min="0" step="0.01" value="2.70"></div>
-            <div><label for="fe-b">Factor emisión bencina (kg CO₂e/L)</label><input type="number" id="fe-b" min="0" step="0.01" value="2.31"></div>
-            <div><label for="pr-d">Precio diésel (CLP/L)</label><input type="number" id="pr-d" min="0" step="10" value="1050"></div>
-            <div><label for="pr-b">Precio bencina (CLP/L)</label><input type="number" id="pr-b" min="0" step="10" value="1290"></div>
-            <div><label for="ch">Costo hora conductor (CLP/h)</label><input type="number" id="ch" min="0" step="500" value="8000"></div>
-            <div><label for="k">Penalización carga (L/100 km · t)</label><input type="number" id="k" min="0" step="0.05" value="0.55"></div>
-            <div><label for="fv">Factor velocidad camión</label><input type="number" id="fv" min="0.4" max="1" step="0.01" value="0.85"></div>
-          </div>
-          <p class="fuente"><b>Factores de emisión.</b> Para diésel, HuellaChile (Ministerio del Medio Ambiente) publica del orden de 2,71 kg CO₂e por litro y DEFRA 2025 publica 2,66 kg CO₂e/L para diésel mineral; se adopta 2,70. Para bencina se adopta 2,31 kg CO₂e/L. Ambos valores deben confirmarse con la tabla de fuentes móviles de HuellaChile.</p>
-          <p class="fuente"><b>Precios de combustible.</b> Parámetros volátiles durante 2026. Los valores por defecto son referenciales y deben tomarse del informe semanal de la Comisión Nacional de Energía.</p>
-          <p class="fuente"><b>Catálogo de vehículos.</b> Los consumos asociados a cada modelo son valores referenciales y editables. En la versión final se cargan desde la base de etiquetado de eficiencia energética vehicular del Ministerio de Energía, que publica rendimiento y emisiones por modelo.</p>
-          <p class="fuente"><b>Peajes.</b> No existe todavía un servicio público que entregue la tarifa de peaje de una ruta. El Portal Único de Tarifas ordenado por el MOP está reglamentado pero aún no opera. Mientras tanto se ingresan a mano; la alternativa es construir una tabla propia con las tarifas publicadas por cada concesionaria.</p>
-          <p class="fuente"><b>Costo hora conductor, penalización por carga y factor de velocidad.</b> Supuestos del grupo, pendientes de calibración. El servicio de rutas calcula tiempos de automóvil; el factor de velocidad los ajusta a camión.</p>
+  <!-- ===================== METODOLOGÍA ===================== -->
+  <div id="vista-metodo" hidden>
+    <section class="sec primera">
+      <div class="sec-head">
+        <h2>Modelo de cálculo</h2>
+        <p class="sec-sub">Las dos rutas se evalúan con el mismo vehículo y la misma carga.</p>
+      </div>
+      <div class="card formulas">
+        <div class="formula"><div class="tex" data-tex="r = r_0 + k\,q">r = r₀ + k·q</div><p>Consumo efectivo (L/100 km): consumo base del vehículo más una penalización <i>k</i> por cada tonelada de carga <i>q</i>.</p></div>
+        <div class="formula"><div class="tex" data-tex="C = \dfrac{d}{100}\,r">C = (d/100)·r</div><p>Combustible consumido (L) en una ruta de <i>d</i> km.</p></div>
+        <div class="formula"><div class="tex" data-tex="t = \dfrac{d}{v}">t = d/v</div><p>Tiempo de viaje (h) a la velocidad media <i>v</i> de la ruta.</p></div>
+        <div class="formula"><div class="tex" data-tex="E = C \cdot FE">E = C·FE</div><p>Emisiones (kg CO₂e) según el factor de emisión <i>FE</i> del combustible.</p></div>
+        <div class="formula"><div class="tex" data-tex="CL = C\,P_c + t\,C_h + P_j">CL = C·Pc + t·Ch + Pj</div><p>Costo logístico (CLP): combustible, hora de conductor y peajes.</p></div>
+        <div class="formula"><div class="tex" data-tex="I = w_e\,s_E + w_c\,s_{CL} + w_t\,s_t, \quad s = \dfrac{\text{mejor}}{\text{valor}}">I = wₑ·s_E + w_c·s_CL + w_t·s_t</div><p>Índice ponderado. Se recomienda la ruta con el índice más alto.</p></div>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-head">
+        <h2>Parámetros</h2>
+        <p class="sec-sub">Valores de referencia. Puedes modificarlos y los resultados se recalculan.</p>
+      </div>
+      <div class="card">
+        <div class="params-grid">
+          <div><label for="fe-d">Factor emisión diésel (kg CO₂e/L)</label><input type="number" id="fe-d" min="0" step="0.01" value="2.70"></div>
+          <div><label for="fe-b">Factor emisión bencina (kg CO₂e/L)</label><input type="number" id="fe-b" min="0" step="0.01" value="2.31"></div>
+          <div><label for="pr-d">Precio diésel (CLP/L)</label><input type="number" id="pr-d" min="0" step="10" value="1050"></div>
+          <div><label for="pr-b">Precio bencina (CLP/L)</label><input type="number" id="pr-b" min="0" step="10" value="1290"></div>
+          <div><label for="ch">Costo hora conductor (CLP/h)</label><input type="number" id="ch" min="0" step="500" value="8000"></div>
+          <div><label for="k">Penalización por carga (L/100 km·t)</label><input type="number" id="k" min="0" step="0.05" value="0.55"></div>
+          <div><label for="fv">Factor de velocidad camión</label><input type="number" id="fv" min="0.4" max="1" step="0.01" value="0.85"></div>
         </div>
-      </details>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="sec-head"><h2>Fuentes y supuestos</h2></div>
+      <div class="fuentes">
+        <p class="fuente"><b>Factores de emisión.</b> Para diésel, HuellaChile (Ministerio del Medio Ambiente) publica del orden de 2,71 kg CO₂e por litro y DEFRA 2025 publica 2,66 kg CO₂e/L para diésel mineral; se adopta 2,70. Para bencina se adopta 2,31 kg CO₂e/L. Ambos valores deben confirmarse con la tabla de fuentes móviles de HuellaChile.</p>
+        <p class="fuente"><b>Precios de combustible.</b> Parámetros volátiles durante 2026. Los valores por defecto son referenciales y deben tomarse del informe semanal de la Comisión Nacional de Energía.</p>
+        <p class="fuente"><b>Catálogo de vehículos.</b> Los consumos asociados a cada modelo son valores referenciales y editables. En la versión final se cargan desde la base de etiquetado de eficiencia energética vehicular del Ministerio de Energía, que publica rendimiento y emisiones por modelo.</p>
+        <p class="fuente"><b>Peajes.</b> No existe todavía un servicio público que entregue la tarifa de peaje de una ruta. El Portal Único de Tarifas ordenado por el MOP está reglamentado pero aún no opera. Mientras tanto se ingresan a mano; la alternativa es construir una tabla propia con las tarifas publicadas por cada concesionaria.</p>
+        <p class="fuente"><b>Costo hora conductor, penalización por carga y factor de velocidad.</b> Supuestos del grupo, pendientes de calibración. El servicio de rutas calcula tiempos de automóvil; el factor de velocidad los ajusta a camión.</p>
+        <p class="fuente"><b>Servicios externos.</b> Rutas: servidor público de demostración de OSRM. Búsqueda de lugares: Photon y Nominatim. Cartografía: OpenStreetMap. Son servicios gratuitos de uso ligero, no aptos para operación comercial.</p>
+      </div>
     </section>
   </div>
 
   <footer>
-    <p>Prototipo de la propuesta <i>Plataforma de comparación y optimización de rutas logísticas</i>.</p>
+    <p>Prototipo académico de la propuesta <i>Plataforma de comparación y optimización de rutas logísticas</i>. Ingeniería y Desarrollo Sostenible.</p>
     <p>María Salas · Benjamín Mundaca · Martín Arancibia · Valentina Vergara</p>
-    <p>Rutas: servidor público de demostración de OSRM. Búsqueda de lugares: Photon y Nominatim. Cartografía: OpenStreetMap. Servicios gratuitos de uso ligero, no aptos para operación comercial.</p>
-    <div class="formulas">
-      r = r₀ + k · q &nbsp;·&nbsp; C = (d / 100) · r &nbsp;·&nbsp; t = d / v<br>
-      E = C · FE &nbsp;·&nbsp; CL = C · Pc + t · Ch + Pj<br>
-      I = w<sub>e</sub>·score<sub>E</sub> + w<sub>c</sub>·score<sub>CL</sub> + w<sub>t</sub>·score<sub>t</sub>, con score = mejor / valor
-    </div>
   </footer>
 
-</div>
+</main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script>
 (function(){
   "use strict";
@@ -673,7 +572,7 @@ footer p{margin-bottom:7px}
     { n:"Kenworth T800",       c:"Tractocamión", r0:34.5, cap:28 }
   ];
 
-  var estado = { origen:null, destino:null, capaA:null, capaB:null, marcas:[], trayecto:"", via:null, bReal:true, vehId:"Camión simple (genérico)", modo:null, marcaO:null, marcaD:null, marcaV:null };
+  var estado = { calculado:false, corredor:{ a:"", b:"" }, origen:null, destino:null, capaA:null, capaB:null, marcas:[], trayecto:"", via:null, bReal:true, vehId:"Camión simple (genérico)", modo:null, marcaO:null, marcaD:null, marcaV:null };
   var ultimoVeh = null;
   var mapa = null;
 
@@ -682,34 +581,28 @@ footer p{margin-bottom:7px}
   function numVal(el,def){ var v=parseFloat(el.value); return isFinite(v)?v:def; }
   function css(v){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim() || "#888"; }
 
-  /* ---------------- menú lateral y vistas ---------------- */
-  function abrirMenu(abrir){
-    $("cajon").classList.toggle("abierto", abrir);
-    $("fondo").classList.toggle("visible", abrir);
-    $("cajon").setAttribute("aria-hidden", String(!abrir));
-    $("menu-btn").setAttribute("aria-expanded", String(abrir));
-    if(abrir) $("nav-resumen").focus();
-    else $("menu-btn").focus();
-  }
-  $("menu-btn").addEventListener("click", function(){ abrirMenu(true); });
-  $("cajon-cerrar").addEventListener("click", function(){ abrirMenu(false); });
-  $("fondo").addEventListener("click", function(){ abrirMenu(false); });
-  document.addEventListener("keydown", function(e){
-    if(e.key === "Escape" && $("cajon").classList.contains("abierto")) abrirMenu(false);
-  });
-
+  /* ---------------- pestañas ---------------- */
+  var VISTAS = ["resumen","detalle","metodo"];
   function verVista(cual){
-    var esRes = cual === "resumen";
-    $("vista-resumen").hidden = !esRes;
-    $("vista-detalle").hidden = esRes;
-    if(esRes){ $("nav-resumen").setAttribute("aria-current","page"); $("nav-detalle").removeAttribute("aria-current"); }
-    else     { $("nav-detalle").setAttribute("aria-current","page"); $("nav-resumen").removeAttribute("aria-current"); }
-    if(esRes && mapa){ setTimeout(function(){ try{ mapa.invalidateSize(); }catch(e){} }, 60); }
-    window.scrollTo({ top:0, behavior:"smooth" });
+    VISTAS.forEach(function(v){
+      $("vista-" + v).hidden = v !== cual;
+      if(v === cual) $("nav-" + v).setAttribute("aria-current","page");
+      else $("nav-" + v).removeAttribute("aria-current");
+    });
+    if(cual === "resumen" && mapa){ setTimeout(function(){ try{ mapa.invalidateSize(); }catch(e){} }, 60); }
+    window.scrollTo({ top:0 });
   }
-  $("nav-resumen").addEventListener("click", function(){ verVista("resumen"); abrirMenu(false); });
-  $("nav-detalle").addEventListener("click", function(){ verVista("detalle"); abrirMenu(false); });
+  VISTAS.forEach(function(v){
+    $("nav-" + v).addEventListener("click", function(){ verVista(v); });
+  });
   $("btn-detalle").addEventListener("click", function(){ verVista("detalle"); });
+
+  /* fórmulas de la metodología */
+  if(window.katex){
+    Array.prototype.forEach.call(document.querySelectorAll("[data-tex]"), function(el){
+      try{ katex.render(el.getAttribute("data-tex"), el, { throwOnError:false }); }catch(e){}
+    });
+  }
 
   /* ---------------- mapa ---------------- */
   function iniciarMapa(){
@@ -753,7 +646,7 @@ footer p{margin-bottom:7px}
 
   /* marcador permanente de origen o destino: aparece apenas se fija el punto */
   var CLAVE_MARCA = { origen:"marcaO", destino:"marcaD", via:"marcaV" };
-  var COLOR_PUNTO = { origen:"--ruta-a", destino:"--ruta-b", via:"--ink-2" };
+  var COLOR_PUNTO = { origen:"--ink-2", destino:"--ink", via:"--ink-3" };
   var NOMBRE_PUNTO = { origen:"Origen: ", destino:"Destino: ", via:"Paso por: " };
 
   function pintarPunto(campo){
@@ -944,7 +837,9 @@ footer p{margin-bottom:7px}
   }
 
   function revisarBoton(){
-    $("btn-calcular").disabled = !($("origen").value.trim().length >= 3 && $("destino").value.trim().length >= 3);
+    var listo = $("origen").value.trim().length >= 3 && $("destino").value.trim().length >= 3;
+    $("btn-calcular").disabled = !listo;
+    $("btn-hint").hidden = listo;
   }
 
   function montarBuscador(inputId, sugId, campo){
@@ -972,7 +867,7 @@ footer p{margin-bottom:7px}
         var b = document.createElement("button");
         b.type = "button";
         b.innerHTML = '<b></b><i class="sug-tag ' + (it.exacta ? "exacta" : "calle") + '">' +
-                      (it.exacta ? "Dirección exacta" : "Solo la calle") + '</i><span></span>';
+                      (it.exacta ? "dirección exacta" : "solo calle") + '</i><span></span>';
         b.querySelector("b").textContent = it.principal;
         b.querySelector("span").textContent = it.resto;
         b.addEventListener("mousedown", function(ev){
@@ -1002,7 +897,7 @@ footer p{margin-bottom:7px}
 
   function pedirRuta(puntos, conAlternativas){
     var tramo = puntos.map(function(c){ return c[0] + "," + c[1]; }).join(";");
-    var url = OSRM + tramo + "?overview=full&geometries=geojson" +
+    var url = OSRM + tramo + "?overview=full&geometries=geojson&steps=true" +
               (conAlternativas ? "&alternatives=3" : "");
     return fetch(url).then(function(r){
       if(r.status === 429) throw new Error("cuota");
@@ -1140,21 +1035,21 @@ footer p{margin-bottom:7px}
       .then(function(res){
         limpiarCapas();
 
-        aplicarRuta(res.a, "a", "Ruta principal");
+        estado.corredor.a = corredor(res.a, res.b);
+        aplicarRuta(res.a, "a");
         estado.capaA = dibujarRuta(res.a.geometry, css("--ruta-a"));
 
         if(res.b){
           estado.bReal = true;
-          aplicarRuta(res.b, "b", res.viaB ? "Ruta por " + estado.via.label
-                                           : (res.auto ? "Ruta alternativa encontrada" : "Ruta alternativa"));
+          estado.corredor.b = res.viaB ? "por " + estado.via.label : corredor(res.b, res.a);
+          aplicarRuta(res.b, "b");
           estado.capaB = dibujarRuta(res.b.geometry, css("--ruta-b"));
           if(res.falloVia){
             mostrarError("No se pudo calcular la ruta por el punto intermedio; se usó la alternativa del servicio.");
           }
         } else {
           estado.bReal = false;
-          $("nom-b").textContent = "Alternativa sin calcular";
-          $("th-b").textContent  = "Alternativa sin calcular";
+          estado.corredor.b = "datos ingresados a mano";
           mostrarError("Se probaron varios desvíos y no apareció un segundo corredor razonable: por ese tramo " +
             "hay un solo camino. Si conoces una alternativa, escríbela en Punto intermedio y vuelve a calcular.");
         }
@@ -1165,6 +1060,7 @@ footer p{margin-bottom:7px}
         estado.trayecto = estado.origen.label + " → " +
           (estado.via && res.viaB ? estado.via.label + " → " : "") + estado.destino.label;
 
+        estado.calculado = true;
         var capas = [estado.capaA, estado.capaB].filter(Boolean);
         if(mapa && capas.length){
           try{ mapa.fitBounds(L.featureGroup(capas).getBounds(), { padding:[30,30] }); }catch(e){}
@@ -1184,7 +1080,7 @@ footer p{margin-bottom:7px}
       .then(function(){ revisarBoton(); });
   });
 
-  function aplicarRuta(ruta, cual, nombre){
+  function aplicarRuta(ruta, cual){
     var km = (ruta.distance || 0) / 1000;
     var horas = (ruta.duration || 0) / 3600;
     var v = vehActual();
@@ -1192,8 +1088,34 @@ footer p{margin-bottom:7px}
     var vel = horas > 0 ? (km / horas) * factor : 0;
     $("d" + cual).value = km.toFixed(1);
     $("v" + cual).value = vel.toFixed(1);
-    $("nom-" + cual).textContent = nombre;
-    $("th-" + cual).textContent  = nombre;
+  }
+
+  /* kilómetros recorridos por cada camino de la ruta */
+  function caminos(ruta){
+    var m = {};
+    ((ruta && ruta.legs) || []).forEach(function(leg){
+      (leg.steps || []).forEach(function(s){
+        var n = s.name || (s.ref ? "Ruta " + String(s.ref).split(";")[0] : "");
+        if(!n) return;
+        m[n] = (m[n] || 0) + (s.distance || 0);
+      });
+    });
+    return m;
+  }
+
+  /* nombra la ruta por el camino que más la distingue de la otra:
+     "por Ruta 1" en vez de "Ruta alternativa" */
+  function corredor(ruta, otra){
+    var a = caminos(ruta), b = caminos(otra), mejor = "", val = 0;
+    Object.keys(a).forEach(function(n){
+      var v = a[n] - (b[n] || 0);
+      if(v > val){ val = v; mejor = n; }
+    });
+    if(!mejor || val < 10000){
+      val = 0;
+      Object.keys(a).forEach(function(n){ if(a[n] > val){ val = a[n]; mejor = n; } });
+    }
+    return mejor ? "por " + mejor : "";
   }
 
   /* ---------------- vehículos ---------------- */
@@ -1360,7 +1282,7 @@ footer p{margin-bottom:7px}
       var max = Math.max(g.a,g.b) || 1;
       var div = document.createElement("div");
       div.className = "bgrupo";
-      div.innerHTML = '<div class="bgrupo-tit">'+g.ico+g.tit+'</div>' +
+      div.innerHTML = '<div class="bgrupo-tit">'+g.tit+'</div>' +
         '<div class="brow"><span class="blabel">A</span><div class="bbar"><div class="btrack"><div class="bfill a" style="width:'+(g.a/max*100).toFixed(1)+'%"></div></div><span class="bval">'+g.fmt(g.a)+'</span></div></div>' +
         '<div class="brow"><span class="blabel">B</span><div class="bbar"><div class="btrack"><div class="bfill b" style="width:'+(g.b/max*100).toFixed(1)+'%"></div></div><span class="bval">'+g.fmt(g.b)+'</span></div></div>';
       cont.appendChild(div);
@@ -1369,10 +1291,10 @@ footer p{margin-bottom:7px}
     /* ----- indicadores ----- */
     var dKm=A.d-B.d, dL=A.C-B.C, dE=A.E-B.E, dCL=A.CL-B.CL;
     var kpis = [
-      { lab:"Kilómetros reducidos", val:nf(dKm,1)+" km", n:dKm, pie:pct(dKm,A.d),  form:"Δd = d_A − d_B",  ico:ICO.medida, c:"--ruta-b", cs:"--ruta-b-soft" },
-      { lab:"Combustible reducido", val:nf(dL,1)+" L",   n:dL,  pie:pct(dL,A.C),   form:"ΔC = C_A − C_B",  ico:ICO.gota,   c:"--ruta-a", cs:"--ruta-a-soft" },
-      { lab:"kg CO₂e evitados",     val:nf(dE,1)+" kg",  n:dE,  pie:pct(dE,A.E),   form:"ΔE = ΔC · FE",    ico:ICO.hoja,   c:"--ok",     cs:"--ok-soft" },
-      { lab:"Ahorro en costo",      val:clp(dCL),        n:dCL, pie:pct(dCL,A.CL), form:"ΔCL = CL_A − CL_B", ico:ICO.plata, c:"--violeta", cs:"--violeta-soft" }
+      { lab:"Kilómetros reducidos", val:nf(dKm,1)+" km", n:dKm, pie:pct(dKm,A.d) },
+      { lab:"Combustible reducido", val:nf(dL,1)+" L",   n:dL,  pie:pct(dL,A.C) },
+      { lab:"Emisiones evitadas",   val:nf(dE,1)+" kg CO₂e", n:dE, pie:pct(dE,A.E) },
+      { lab:"Ahorro en costo",      val:clp(dCL),        n:dCL, pie:pct(dCL,A.CL) }
     ];
     var kc = $("kpis"); kc.innerHTML = "";
     kpis.forEach(function(kp){
@@ -1380,11 +1302,9 @@ footer p{margin-bottom:7px}
       var el = document.createElement("div");
       el.className = "kpi";
       el.innerHTML =
-        '<div class="kpi-top"><span class="kpi-ico" style="background:'+css(kp.cs)+'; color:'+css(kp.c)+'">'+kp.ico+'</span>' +
-        '<span class="kpi-lab">'+kp.lab+'</span></div>' +
+        '<div class="kpi-lab">'+kp.lab+'</div>' +
         '<div class="kpi-val '+cls+'">'+kp.val+'</div>' +
-        '<div class="kpi-pie">'+kp.pie+'</div>' +
-        '<div class="kpi-form">'+kp.form+'</div>';
+        '<div class="kpi-pie">'+kp.pie+'</div>';
       kc.appendChild(el);
     });
 
@@ -1399,12 +1319,18 @@ footer p{margin-bottom:7px}
     function score(x,y){ var m=Math.min(x,y); return m<=0 ? 1 : m/x; }
     var iA = ne*score(A.E,B.E) + nc*score(A.CL,B.CL) + nt*score(A.t,B.t);
     var iB = ne*score(B.E,A.E) + nc*score(B.CL,A.CL) + nt*score(B.t,A.t);
-    $("indice").innerHTML = '<span class="ipill a">Índice ruta A · <b>'+nf(iA,3)+'</b></span>' +
-                            '<span class="ipill b">Índice ruta B · <b>'+nf(iB,3)+'</b></span>';
+    $("indice").innerHTML = '<span>Índice ruta A: <b>'+nf(iA,3)+'</b></span>' +
+                            '<span>Índice ruta B: <b>'+nf(iB,3)+'</b></span>';
+
+    /* ----- nombres ----- */
+    var corA = estado.corredor.a, corB = estado.corredor.b;
+    $("em-a").textContent = corA;
+    $("em-b").textContent = corB;
 
     /* ----- recomendación ----- */
     var gana = iB >= iA ? "B" : "A";
-    var nomGan = gana === "B" ? $("nom-b").textContent : $("nom-a").textContent;
+    var nomGan = "Ruta " + gana;
+    var corGan = gana === "B" ? corB : corA;
     var G = gana === "B" ? B : A, P = gana === "B" ? A : B;
     var emisMenos = P.E - G.E, costoExtra = G.CL - P.CL, tiempoExtra = G.t - P.t;
     var caro = costoExtra > 0.5;
@@ -1418,38 +1344,43 @@ footer p{margin-bottom:7px}
     else partes.push("cuesta prácticamente lo mismo");
     if(tiempoExtra > 0.01) partes.push("demora "+nf(tiempoExtra*60,0)+" min más");
     else if(tiempoExtra < -0.01) partes.push("demora "+nf(-tiempoExtra*60,0)+" min menos");
-    var frase = "Frente a la otra alternativa, " + partes.join(", ") + ".";
+    var frase = "Frente a la ruta " + (gana === "B" ? "A" : "B") + ", " + partes.join(", ") + ".";
 
     /* marcar la ganadora en las tarjetas */
     $("card-a").classList.toggle("rec", gana === "A");
     $("card-b").classList.toggle("rec", gana === "B");
-    $("em-a").textContent = "Alternativa A" + (gana === "A" ? " · Recomendada" : "");
-    $("em-b").textContent = "Alternativa B" + (gana === "B" ? " · Recomendada" : "") +
-                            (estado.bReal ? "" : " · dato ingresado a mano");
+    $("nom-a").textContent = "Ruta A" + (gana === "A" ? " · recomendada" : "");
+    $("nom-b").textContent = "Ruta B" + (gana === "B" ? " · recomendada" : "");
 
     /* marcar la ganadora en el mapa */
     if(estado.capaA){ try{ estado.capaA.setStyle({ weight: gana==="A"?8:4, opacity: gana==="A"?.95:.4 }); if(gana==="A") estado.capaA.bringToFront(); }catch(e){} }
     if(estado.capaB){ try{ estado.capaB.setStyle({ weight: gana==="B"?8:4, opacity: gana==="B"?.95:.4 }); if(gana==="B") estado.capaB.bringToFront(); }catch(e){} }
 
     /* leyenda */
-    $("leyenda").innerHTML =
-      '<span><i class="swatch" style="background:'+css("--ruta-a")+'"></i> '+$("nom-a").textContent+
-        (gana==="A" ? ' <i class="marca-rec">Recomendada</i>' : '')+'</span>' +
-      '<span><i class="swatch" style="background:'+css("--ruta-b")+'"></i> '+$("nom-b").textContent+
-        (gana==="B" ? ' <i class="marca-rec">Recomendada</i>' : '')+'</span>';
+    function txt(s){ var d = document.createElement("span"); d.textContent = s; return d.innerHTML; }
+    if(estado.calculado){
+      $("leyenda").innerHTML =
+        '<span><i class="swatch" style="background:'+css("--ruta-a")+'"></i>Ruta A '+txt(corA)+
+          (gana==="A" ? ' <em>· recomendada</em>' : '')+'</span>' +
+        (estado.capaB ? '<span><i class="swatch" style="background:'+css("--ruta-b")+'"></i>Ruta B '+txt(corB)+
+          (gana==="B" ? ' <em>· recomendada</em>' : '')+'</span>' : '');
+    }
 
-    /* hero */
-    $("hero-ruta").textContent = nomGan;
+    /* panel de resultado: solo después de calcular */
+    $("res-vacio").hidden = estado.calculado;
+    $("res-lleno").hidden = !estado.calculado;
+    $("res-punto").className = "punto " + gana.toLowerCase();
+    $("hero-ruta").textContent = nomGan + (corGan ? ", " + corGan : "");
     $("hero-via").textContent  = estado.trayecto;
     $("hero-txt").textContent  = frase;
     $("hero-stats").innerHTML =
-      '<div class="hstat"><span class="hstat-lab">'+ICO.hoja+'CO₂e evitado</span><span class="hstat-val">'+nf(emisMenos,1)+' kg</span></div>' +
-      '<div class="hstat"><span class="hstat-lab">'+ICO.gota+'Combustible</span><span class="hstat-val">'+nf(P.C-G.C,1)+' L</span></div>' +
-      '<div class="hstat"><span class="hstat-lab">'+ICO.plata+'Ahorro</span><span class="hstat-val">'+clp(-costoExtra)+'</span></div>';
+      '<div class="rstat"><div class="rstat-val">'+nf(emisMenos,1)+'<small>kg</small></div><div class="rstat-lab">CO₂e evitado</div></div>' +
+      '<div class="rstat"><div class="rstat-val">'+nf(P.C-G.C,1)+'<small>L</small></div><div class="rstat-lab">Combustible ahorrado</div></div>' +
+      '<div class="rstat"><div class="rstat-val">'+clp(-costoExtra)+'</div><div class="rstat-lab">Ahorro en costo</div></div>';
 
     /* veredicto */
     var v = $("veredicto"), vex = $("ver-extra"), vico = $("ver-ico"), haviso = $("hero-aviso");
-    $("ver-tit").textContent = "Ruta recomendada: " + nomGan;
+    $("ver-tit").textContent = "Recomendada: " + nomGan + (corGan ? ", " + corGan : "");
     $("ver-txt").textContent = frase;
 
     if(caro && emisMenos > 0.05){
