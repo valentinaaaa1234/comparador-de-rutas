@@ -26,6 +26,7 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0}
+html{-webkit-text-size-adjust:100%; text-size-adjust:100%}
 body{background:var(--bg); color:var(--ink); font-family:var(--fuente); font-size:16px; line-height:1.55;
   font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased}
 h1,h2,h3{margin:0; font-weight:600; letter-spacing:-.01em}
@@ -1604,24 +1605,31 @@ footer p{max-width:70ch}
   /* ---------------- informe PDF ----------------
      Se arma una versión de una página y se abre el diálogo de impresión,
      donde se elige "Guardar como PDF".                                  */
-  /* descarga directa: la librería se carga solo la primera vez que se usa */
+  /* descarga directa: html2canvas toma una imagen del informe (siempre a
+     688 px de ancho, sin importar la pantalla) y jsPDF la pone en una hoja A4.
+     Las librerías se cargan solo la primera vez que se usan. */
   var cargaPdf = null;
-  function cargarLibPdf(){
-    if(window.html2pdf) return Promise.resolve();
-    if(cargaPdf) return cargaPdf;
-    cargaPdf = new Promise(function(ok, mal){
+  function cargarScript(src){
+    return new Promise(function(ok, mal){
       var sc = document.createElement("script");
-      sc.src = "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js";
-      sc.onload = function(){ ok(); };
-      sc.onerror = function(){ cargaPdf = null; mal(new Error("lib")); };
+      sc.src = src; sc.onload = function(){ ok(); }; sc.onerror = function(){ mal(new Error("lib")); };
       document.head.appendChild(sc);
     });
+  }
+  function cargarLibPdf(){
+    if(window.html2canvas && window.jspdf) return Promise.resolve();
+    if(!cargaPdf){
+      cargaPdf = Promise.all([
+        window.html2canvas ? null : cargarScript("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"),
+        window.jspdf ? null : cargarScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js")
+      ]).catch(function(e){ cargaPdf = null; throw e; });
+    }
     return cargaPdf;
   }
 
   function nombreArchivo(){
     var t = (estado.origen && estado.destino) ? estado.origen.label + " a " + estado.destino.label : "comparacion";
-    t = t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+    t = t.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
     return "Carbon Route - " + (t.slice(0, 60) || "comparacion") + ".pdf";
   }
 
@@ -1630,24 +1638,32 @@ footer p{max-width:70ch}
     if(!estado.ultimo || btn.disabled) return;
     armarInforme();
     btn.disabled = true; btn.textContent = "Generando PDF…";
-    var raiz = document.documentElement, overflowAntes = raiz.style.overflow;
     cargarLibPdf().then(function(){
-      /* sin barra de desplazamiento mientras se genera: si no, el informe sale corrido */
-      raiz.style.overflow = "hidden";
-      return window.html2pdf().set({
-        margin:[12, 14, 14, 14],
-        filename:nombreArchivo(),
-        image:{ type:"jpeg", quality:0.95 },
-        html2canvas:{ scale:2, useCORS:true, backgroundColor:"#ffffff", windowWidth:1024, scrollX:0, scrollY:0 },
-        jsPDF:{ unit:"mm", format:"a4", orientation:"portrait" },
-        pagebreak:{ mode:["css","legacy"], avoid:[".inf-rec",".inf-kpis","table"] }
-      }).from($("informe")).save();
+      var el = $("informe");
+      return window.html2canvas(el, {
+        scale: 2, backgroundColor: "#ffffff", useCORS: true,
+        windowWidth: 1024, windowHeight: 1400, scrollX: 0, scrollY: 0,
+        /* en la copia que fotografía, el informe va arriba a la izquierda
+           y a ancho fijo: así no depende del tamaño ni del scroll de la pantalla */
+        onclone: function(doc){
+          var caja = doc.querySelector(".informe-caja");
+          caja.style.cssText = "position:absolute; left:0; top:0; width:688px; z-index:99999";
+          doc.documentElement.style.overflow = "hidden";
+        }
+      });
+    }).then(function(canvas){
+      var pdf = new window.jspdf.jsPDF({ unit:"mm", format:"a4", orientation:"portrait" });
+      var margen = 14, ancho = 210 - 2*margen, altoMax = 297 - 2*margen;
+      var alto = canvas.height * ancho / canvas.width;
+      /* el informe es de una página: si sobra, se achica un poco para que quepa */
+      var esc = alto > altoMax ? altoMax / alto : 1;
+      pdf.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG",
+                   margen + (ancho - ancho*esc)/2, margen, ancho*esc, alto*esc);
+      pdf.save(nombreArchivo());
     }).catch(function(){
-      /* sin conexión a la librería: se usa la impresión del navegador */
-      raiz.style.overflow = overflowAntes;
+      /* sin conexión a las librerías: se usa la impresión del navegador */
       window.print();
     }).then(function(){
-      raiz.style.overflow = overflowAntes;
       btn.disabled = false; btn.textContent = "Descargar informe PDF";
     });
   }
