@@ -43,7 +43,7 @@ button{font-family:inherit}
   font-size:14px; font-weight:500; color:var(--ink-2); cursor:pointer; white-space:nowrap; min-height:52px}
 .nav-tab:hover{color:var(--ink)}
 .nav-tab[aria-current="page"]{color:var(--ink); border-bottom-color:var(--ink)}
-@media (max-width:720px){ .topbar-in{gap:0} .nav{margin-left:0; width:100%} .nav-tab{min-height:44px} }
+@media (max-width:720px){ .topbar-in{gap:0; padding:0 16px} .nav{margin-left:0; width:100%; gap:20px} .nav-tab{min-height:44px} .wrap{padding:0 16px 48px} }
 
 /* secciones */
 .card{background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:20px; min-width:0}
@@ -225,7 +225,7 @@ footer p{max-width:70ch}
     </div>
     <nav class="nav" aria-label="Secciones">
       <button class="nav-tab" id="nav-resumen" type="button" aria-current="page">Comparación</button>
-      <button class="nav-tab" id="nav-detalle" type="button">Análisis detallado</button>
+      <button class="nav-tab" id="nav-detalle" type="button">Análisis</button>
       <button class="nav-tab" id="nav-metodo" type="button">Metodología</button>
     </nav>
   </div>
